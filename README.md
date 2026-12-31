@@ -34,15 +34,15 @@ flowchart LR
 
 ## Design decisions
 
-| Problem | What the code does |
-| --- | --- |
-| A client can send any score | The server replays the keystroke trace and computes WPM and accuracy itself |
-| The same trace can be sent twice | A SHA-256 hash of the trace marks an exact replay as invalid |
+| Problem                                              | What the code does                                                                     |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| A client can send any score                          | The server replays the keystroke trace and computes WPM and accuracy itself            |
+| The same trace can be sent twice                     | A SHA-256 hash of the trace marks an exact replay as invalid                           |
 | A session can be submitted by someone else, or again | Each session has a random token and moves through states inside a database transaction |
-| A payment webhook can arrive more than once | Signatures are checked with HMAC, and each event is stored under a unique key |
-| A webhook can be missed | A reconciliation job compares payments with Razorpay and reports what does not match |
-| A certificate can be forged | Each one is signed with HMAC and has a public verification page |
-| Supabase exposes the database through a public API | Row-level security is on for every table and the public roles have no privileges |
+| A payment webhook can arrive more than once          | Signatures are checked with HMAC, and each event is stored under a unique key          |
+| A webhook can be missed                              | A reconciliation job compares payments with Razorpay and reports what does not match   |
+| A certificate can be forged                          | Each one is signed with HMAC and has a public verification page                        |
+| Supabase exposes the database through a public API   | Row-level security is on for every table and the public roles have no privileges       |
 
 These checks make cheating harder. They do not prove that a human typed the text.
 
