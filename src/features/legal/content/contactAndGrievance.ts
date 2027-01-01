@@ -1,30 +1,29 @@
 // CONTACT_AND_GRIEVANCE.md from the operator's legal pages pack (9 October 2026), verbatim.
-// Support email corrected by the operator to xvshady585@gmail.com, and confirmed
-// as monitored (9 October 2026); the email-verification notes say so.
-// Correspondence address completed with its PIN code (140307) and confirmed by
-// the operator (9 October 2026); the PIN-code notes are removed.
+// Support email changed by the operator to storiesbeyondmiles@gmail.com (1 January 2027).
+// Correspondence address changed by the operator to Shimla, Himachal Pradesh, India (1 January 2027).
 // A working draft: see LEGAL_PAGES_DRAFT in ../legalPages.ts before publishing.
 // Rendered by parseLegalMarkdown: headings, paragraphs (each line break kept),
 // lists, **bold**, *italic* and --- only.
 export const CONTACT_AND_GRIEVANCE = `# TypeFlow Contact & Grievance Redressal
 
-**Last updated: 9 October 2026**
+**Last updated: 1 January 2027**
 
-TypeFlow is operated by **Digvijay Bhota**, an individual operator based in Mohali, Punjab, India. TypeFlow is not represented as a separately incorporated company.
+TypeFlow is operated by **Digvijay Bhota**, an individual operator based in Shimla, Himachal Pradesh, India. TypeFlow is not represented as a separately incorporated company.
 
 ## Customer support
 
-**Email:** xvshady585@gmail.com
+**Email:** storiesbeyondmiles@gmail.com
 **Website:** https://typeflow-dusky.vercel.app
-**Correspondence address:** 266, White City, near Rai Farms, Sector 114, Mohali, Punjab 140307, India
+**GitHub:** https://github.com/Digvijay-Bhota
+**Correspondence address:** Shimla, Himachal Pradesh, India
 
 We use email as the primary support channel. Please include your TypeFlow account email and a short description of the issue. For payment, certificate or assessment issues, include the relevant payment, certificate, attempt or subscription reference if available. Do not send passwords, card security codes, UPI PINs, one-time passcodes or authentication tokens.
 
 ## Grievance officer
 
 **Grievance Officer:** Digvijay Bhota
-**Email:** xvshady585@gmail.com
-**Postal address:** 266, White City, near Rai Farms, Sector 114, Mohali, Punjab 140307, India
+**Email:** storiesbeyondmiles@gmail.com
+**Postal address:** Shimla, Himachal Pradesh, India
 
 You may use the same email to submit a complaint about account access, billing, refunds, certificates, assessment data or privacy. We aim to acknowledge a complaint within 48 hours and resolve it within 30 days, subject to the complexity of the issue and any different mandatory timeline under applicable law. If resolution will take longer, we aim to explain the reason and provide an update.
 
@@ -36,9 +35,9 @@ For access, correction, deletion or other privacy requests, email the address ab
 
 ## Important pre-publication items
 
-The operator has confirmed that **xvshady585@gmail.com** is spelled correctly, accessible and monitored (9 October 2026).
+The operator changed the support email to **storiesbeyondmiles@gmail.com** on 1 January 2027. Confirm that this inbox is monitored before publication.
 
-The operator has confirmed the full correspondence address, including its PIN code, and is comfortable publishing it (9 October 2026).
+The operator changed the correspondence address to Shimla, Himachal Pradesh, India on 1 January 2027 and chose to publish the city and state only. Check whether applicable rules require a full postal address before publication.
 
 This page is not publication-ready until the operator:
 

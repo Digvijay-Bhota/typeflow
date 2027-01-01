@@ -1,14 +1,12 @@
 // TERMS_OF_SERVICE.md from the operator's legal pages pack (9 October 2026), verbatim.
-// Support email corrected by the operator to xvshady585@gmail.com, and confirmed
-// as monitored (9 October 2026); the email-verification notes say so.
-// Correspondence address completed with its PIN code (140307) and confirmed by
-// the operator (9 October 2026); the PIN-code notes are removed.
+// Support email changed by the operator to storiesbeyondmiles@gmail.com (1 January 2027).
+// Correspondence address changed by the operator to Shimla, Himachal Pradesh, India (1 January 2027).
 // A working draft: see LEGAL_PAGES_DRAFT in ../legalPages.ts before publishing.
 // Rendered by parseLegalMarkdown: headings, paragraphs (each line break kept),
 // lists, **bold**, *italic* and --- only.
 export const TERMS_OF_SERVICE = `# TypeFlow Terms of Service
 
-**Last updated: 9 October 2026**
+**Last updated: 1 January 2027**
 
 These Terms of Service (the **“Terms”**) govern your access to and use of TypeFlow, including its website, typing tests, typing-result tools, certificates and certificate verification, Pro subscriptions, and organisation/assessment features (collectively, the **“Services”**).
 
@@ -16,10 +14,10 @@ By creating an account, accessing a paid feature, or using the Services, you agr
 
 ## 1. Who operates TypeFlow
 
-TypeFlow is operated by **Digvijay Bhota**, an individual operator based in Mohali, Punjab, India. TypeFlow is not represented as a separately incorporated company. Do not interpret the TypeFlow name or branding as a representation that a company has been incorporated.
+TypeFlow is operated by **Digvijay Bhota**, an individual operator based in Shimla, Himachal Pradesh, India. TypeFlow is not represented as a separately incorporated company. Do not interpret the TypeFlow name or branding as a representation that a company has been incorporated.
 
-**Contact:** xvshady585@gmail.com
-**Correspondence address:** 266, White City, near Rai Farms, Sector 114, Mohali, Punjab 140307, India.
+**Contact:** storiesbeyondmiles@gmail.com
+**Correspondence address:** Shimla, Himachal Pradesh, India.
 
 ## 2. Eligibility and accounts
 
@@ -136,7 +134,7 @@ These Terms are governed by the laws of India. Subject to any mandatory consumer
 
 ## 15. Contact and grievances
 
-For support, privacy requests, refund requests or complaints, contact **xvshady585@gmail.com**. The operator has confirmed that this email address is correct and that its inbox is monitored (9 October 2026). See the Contact & Grievance Redressal page for the operator’s address and complaint-handling process.
+For support, privacy requests, refund requests or complaints, contact **storiesbeyondmiles@gmail.com**. See the Contact & Grievance Redressal page for the operator’s address and complaint-handling process.
 
 ---
 

@@ -2,23 +2,21 @@
 // the leaderboard and shared-result disclosures ("Public leaderboards and shared
 // result pages" and the two sharing bullets in section 5), written from the
 // product's actual behaviour.
-// Support email corrected by the operator to xvshady585@gmail.com, and confirmed
-// as monitored (9 October 2026); the email-verification notes say so.
-// Correspondence address completed with its PIN code (140307) and confirmed by
-// the operator (9 October 2026); the PIN-code notes are removed.
+// Support email changed by the operator to storiesbeyondmiles@gmail.com (1 January 2027).
+// Correspondence address changed by the operator to Shimla, Himachal Pradesh, India (1 January 2027).
 // A working draft: see LEGAL_PAGES_DRAFT in ../legalPages.ts before publishing.
 // Rendered by parseLegalMarkdown: headings, paragraphs (each line break kept),
 // lists, **bold**, *italic* and --- only.
 export const PRIVACY_POLICY = `# TypeFlow Privacy Policy
 
-**Last updated: 9 October 2026**
+**Last updated: 1 January 2027**
 
 This Privacy Policy explains how **Digvijay Bhota, operator of TypeFlow** (“TypeFlow”, “we”, “us” or “our”) collects, uses, shares, retains and protects information when you use the TypeFlow website and services.
 
 TypeFlow is operated by an individual and is not represented as a separately incorporated company.
 
-**Privacy contact:** xvshady585@gmail.com
-**Correspondence address:** 266, White City, near Rai Farms, Sector 114, Mohali, Punjab 140307, India.
+**Privacy contact:** storiesbeyondmiles@gmail.com
+**Correspondence address:** Shimla, Himachal Pradesh, India.
 
 ## 1. Scope
 
@@ -134,7 +132,7 @@ You can ask us to:
 - explain a privacy concern or make a grievance; and
 - help you access account information through available account controls.
 
-Email **xvshady585@gmail.com** from the address associated with your account and explain your request. We may ask for reasonable information to verify your identity. Do not send passwords, one-time passcodes, full card details or authentication tokens. We will respond within the timelines required by applicable law and otherwise aim to respond promptly.
+Email **storiesbeyondmiles@gmail.com** from the address associated with your account and explain your request. We may ask for reasonable information to verify your identity. Do not send passwords, one-time passcodes, full card details or authentication tokens. We will respond within the timelines required by applicable law and otherwise aim to respond promptly.
 
 ## 9. Children and age-related information
 
@@ -156,7 +154,7 @@ We may update this Policy when the Services, providers, processing activities or
 
 ## 13. Contact and grievances
 
-For privacy questions or requests, contact **xvshady585@gmail.com**. The operator has confirmed that this email address is correct and that its inbox is monitored (9 October 2026). The Contact & Grievance Redressal page provides further contact and complaint information.
+For privacy questions or requests, contact **storiesbeyondmiles@gmail.com**. The Contact & Grievance Redressal page provides further contact and complaint information.
 
 ---
 
