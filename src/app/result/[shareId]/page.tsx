@@ -23,6 +23,8 @@ export default async function ResultPage({
           codeLanguage: true,
           trustTier: true,
           duration: true,
+          // Server-only, like the passage content below.
+          promptText: true,
           passage: {
             select: {
               sourceAttribution: true,

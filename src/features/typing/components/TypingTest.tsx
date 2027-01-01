@@ -10,7 +10,13 @@ import { TestConfig } from "./TestConfig";
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui";
 import type { TypingEngineState, SessionInitResponse } from "@/types/typing";
-import type { TypingMode, TestDuration, WordCount, Language } from "@/lib/constants";
+import type {
+  TypingMode,
+  TestDuration,
+  WordCount,
+  Language,
+  CodeLanguage,
+} from "@/lib/constants";
 import { DEFAULT_DURATION, DEFAULT_WORD_COUNT } from "@/lib/constants";
 
 export function TypingTest({
@@ -23,6 +29,8 @@ export function TypingTest({
   trustTier: initialTrustTier,
   sourceResultId,
   hideConfig,
+  languagePicker,
+  codeLanguagePicker,
 }: {
   className?: string;
   mode?: TypingMode | undefined;
@@ -33,13 +41,20 @@ export function TypingTest({
   trustTier?: string | undefined;
   sourceResultId?: string | undefined;
   hideConfig?: boolean;
+  /** Offer English / Hindi / Code (which includes the code language). */
+  languagePicker?: boolean | undefined;
+  /** Offer only the code language, on a page that is already about code. */
+  codeLanguagePicker?: boolean | undefined;
 }) {
   const router = useRouter();
 
   // ── Config state ─────────────────────────────────────────────────────────
   const [mode, setMode] = useState<TypingMode>(initialMode || "timed");
-  const [language] = useState<string>(initialLanguage || "english");
-  const [codeLanguage] = useState<string | undefined>(initialCodeLanguage);
+  const [language, setLanguage] = useState<string>(initialLanguage || "english");
+  // Left unset, a code test draws from any language.
+  const [codeLanguage, setCodeLanguage] = useState<string | undefined>(
+    initialCodeLanguage
+  );
   const [duration, setDuration] = useState<TestDuration>(
     (initialDuration as TestDuration) || DEFAULT_DURATION
   );
@@ -202,7 +217,7 @@ export function TypingTest({
 
   // Code tests always sit on a dark editor surface (TypingArea forces it), in
   // light and dark themes alike, so text around the passage follows suit.
-  const isCode = initialLanguage === "code" || initialLanguage === "CODE";
+  const isCode = language.toLowerCase() === "code";
   // Stands in for the typing area (same height and surface) while a passage
   // loads or cannot be loaded, so the card never jumps.
   const placeholderClass = cn(
@@ -221,6 +236,26 @@ export function TypingTest({
             onModeChange={setMode}
             onDurationChange={setDuration}
             onWordCountChange={setWordCount}
+            language={language as Language}
+            codeLanguage={(codeLanguage ?? "javascript") as CodeLanguage}
+            onLanguageChange={
+              languagePicker
+                ? (next) => {
+                    setLanguage(next);
+                    // Words are counted at spaces, which means little in code.
+                    if (next === "code") {
+                      setMode("timed");
+                      setCodeLanguage((current) => current ?? "javascript");
+                    } else {
+                      setCodeLanguage(undefined);
+                    }
+                  }
+                : undefined
+            }
+            onCodeLanguageChange={
+              languagePicker || codeLanguagePicker ? setCodeLanguage : undefined
+            }
+            wordsModeAvailable={!isCode}
             disabled={isActive}
           />
         </div>
@@ -277,7 +312,8 @@ export function TypingTest({
 
       {!isCompleted && !loadingSession && !sessionUnavailable && session && (
         <TypingArea
-          language={initialLanguage ?? ""}
+          language={language}
+          indents={session.passage.indents}
           chars={chars}
           currentIndex={state.currentIndex}
           errorMap={state.errorMap}
@@ -286,6 +322,7 @@ export function TypingTest({
           onBackspace={handleBackspace}
           onPause={pause}
           onResume={resume}
+          onRestart={fetchSession}
         />
       )}
 
@@ -294,6 +331,13 @@ export function TypingTest({
           <div className="text-muted">
             {submitting ? "Saving result..." : "Test complete."}
           </div>
+          {/* Saving failed: the typist still gets their numbers. */}
+          {submitError && finalStateRef.current && (
+            <p className={cn("font-mono text-xl", isCode && "text-gray-200")}>
+              {Math.round(finalStateRef.current.wpm)} wpm ·{" "}
+              {(finalStateRef.current.accuracy * 100).toFixed(0)}% accuracy
+            </p>
+          )}
           {submitError && (
             <div className="text-danger flex flex-col items-center gap-3">
               <span>{submitError}</span>
@@ -318,7 +362,12 @@ export function TypingTest({
       {!isCompleted && !sessionUnavailable && (
         // Kept in the layout while typing (invisible, so not focusable) so
         // the card does not shrink the moment a test starts.
-        <div className={cn("flex justify-center", isActive && "invisible")}>
+        <div
+          className={cn(
+            "flex items-center justify-center gap-3",
+            isActive && "invisible"
+          )}
+        >
           <button
             type="button"
             onClick={fetchSession}
@@ -334,6 +383,14 @@ export function TypingTest({
             <RotateCcw aria-hidden="true" />
             New passage
           </button>
+          <span
+            className={cn(
+              "hidden text-xs md:inline",
+              isCode ? "text-gray-500" : "text-muted"
+            )}
+          >
+            <kbd>Esc</kbd> restarts
+          </span>
         </div>
       )}
     </div>

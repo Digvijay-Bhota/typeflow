@@ -1,6 +1,8 @@
 import { db } from "@/server/db";
 import { Language, PassageMode } from "@prisma/client";
 import { createHash } from "crypto";
+import { composeText } from "@/features/typing/lib/prompt";
+import { countWords, limitToWords } from "@/features/typing/lib/wordLimit";
 
 function generateDeterministicUuid(input: string): string {
   const hash = createHash("md5").update(input).digest("hex");
@@ -11,6 +13,51 @@ function generateDeterministicUuid(input: string): string {
     "8" + hash.substring(17, 20),
     hash.substring(20, 32),
   ].join("-");
+}
+
+/**
+ * Fresh practice text: words containing the weak keys, or, with no weak keys
+ * yet, ordinary sentences. Null when there is nothing to build it from.
+ */
+export async function generatePracticeText(
+  language: Language,
+  weakKeys: string[],
+  wordCount: number = 30
+): Promise<string | null> {
+  const keys = weakKeys.slice(0, 5).map((k) => k.toLowerCase());
+  const sourcePassages = await db.passage.findMany({
+    where: { language, mode: "NORMAL", isActive: true },
+    take: 50,
+  });
+  if (!sourcePassages || sourcePassages.length === 0) return null;
+
+  if (keys.length === 0) {
+    const composed = composeText(
+      sourcePassages.map((p) => p.content),
+      { separator: " ", minWords: wordCount }
+    );
+    return composed ? limitToWords(composed.text, wordCount) : null;
+  }
+
+  // Build a pool of plain lowercase words, then keep those with a weak key.
+  // Devanagari vowel signs are marks (\p{M}), so they are kept with letters.
+  const allWords = new Set<string>();
+  sourcePassages.forEach((p) => {
+    p.content.split(/\s+/).forEach((w) => {
+      const cleanWord = w.replace(/[^\p{L}\p{M}-]/gu, "").toLowerCase();
+      if (cleanWord.length > 0) allWords.add(cleanWord);
+    });
+  });
+
+  const wordPool = Array.from(allWords);
+  let targetedWords = wordPool.filter((w) => keys.some((key) => w.includes(key)));
+  // Too few targeted words would repeat constantly: use the whole pool.
+  if (targetedWords.length < 10) targetedWords = wordPool;
+
+  return Array.from(
+    { length: wordCount },
+    () => targetedWords[Math.floor(Math.random() * targetedWords.length)] || "practice"
+  ).join(" ");
 }
 
 export async function generateTargetedPassage(
@@ -36,50 +83,12 @@ export async function generateTargetedPassage(
     return existing;
   }
 
-  // 1. Fetch base words from existing passages
-  const sourcePassages = await db.passage.findMany({
-    where: { language, mode: "NORMAL", isActive: true },
-    take: 50,
-  });
-
-  if (sourcePassages.length === 0) {
+  const content = await generatePracticeText(language, sortedKeys, wordCount);
+  if (!content) {
     throw new Error("No source passages available to generate practice.");
   }
 
-  // 2. Build a word pool
-  const allWords = new Set<string>();
-  sourcePassages.forEach((p) => {
-    const words = p.content.split(/\s+/);
-    words.forEach((w) => {
-      // Keep basic lowercase words, remove punctuation to keep it clean
-      const cleanWord = w.replace(/[^\w-]/g, "").toLowerCase();
-      if (cleanWord.length > 0) {
-        allWords.add(cleanWord);
-      }
-    });
-  });
-
-  const wordPool = Array.from(allWords);
-
-  // 3. Filter words that contain weak keys
-  let targetedWords = wordPool.filter((w) => sortedKeys.some((key) => w.includes(key)));
-
-  // If we don't have enough targeted words, fallback to the general pool
-  if (targetedWords.length < 10) {
-    targetedWords = wordPool;
-  }
-
-  // 4. Generate the new passage
-  const generatedWords: string[] = [];
-  for (let i = 0; i < wordCount; i++) {
-    const randomWord =
-      targetedWords[Math.floor(Math.random() * targetedWords.length)] || "practice";
-    generatedWords.push(randomWord);
-  }
-
-  const content = generatedWords.join(" ");
-
-  // 5. Save the generated passage (handles concurrent creation safely)
+  // Save the generated passage (handles concurrent creation safely)
   try {
     const passage = await db.passage.create({
       data: {
@@ -89,7 +98,7 @@ export async function generateTargetedPassage(
         category: "targeted_practice",
         difficulty: "INTERMEDIATE",
         mode: "PRACTICE" as PassageMode,
-        wordCount: generatedWords.length,
+        wordCount: countWords(content),
         charCount: content.length,
         isActive: true,
         sourceAttribution: attribution,

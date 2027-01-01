@@ -15,7 +15,12 @@ import {
   calculateAccuracy,
 } from "@/features/typing/lib/metrics";
 import { calculateCodeMetrics } from "@/features/typing/lib/codeMetrics";
-import { countWords } from "@/features/typing/lib/wordLimit";
+import { countWords, limitToWords } from "@/features/typing/lib/wordLimit";
+import {
+  composeText,
+  splitIndentation,
+  TIMED_CHARS_PER_SECOND,
+} from "@/features/typing/lib/prompt";
 import {
   deriveTraceDiagnostics,
   type TraceDiagnostics,
@@ -26,6 +31,14 @@ import { ServiceError } from "@/server/errors";
 
 const GRACE_PERIOD_MS = 5000; // 5 seconds grace period for submission latency
 const SESSION_VALIDITY_MS = 60 * 60 * 1000; // 1 hour overall expiry to start
+
+/** The text a session was served: its own joined text, else the stored passage. */
+function sessionText(session: {
+  promptText?: string | null;
+  passage: { content: string };
+}): string {
+  return session.promptText ?? session.passage.content;
+}
 
 /**
  * Logs when the keystroke timing of a trace looks implausible. Log-only: it
@@ -132,6 +145,8 @@ export async function createSession(params: CreateSessionRequest) {
   const user = await getAuthenticatedUser();
 
   let passage: any;
+  // The text typed when it is not the stored passage itself.
+  let promptText: string | null = null;
 
   if (params.mode === "practice") {
     // Determine weak keys
@@ -187,16 +202,24 @@ export async function createSession(params: CreateSessionRequest) {
       }
     }
 
-    const { generateTargetedPassage } = await import("./practice.service");
+    const { generateTargetedPassage, generatePracticeText } = await import(
+      "./practice.service"
+    );
     passage = await generateTargetedPassage(
+      params.language.toUpperCase() as Language,
+      weakKeys,
+      params.wordCount || 30
+    );
+    // The stored row is shared by everyone with these keys; the words are new
+    // each time.
+    promptText = await generatePracticeText(
       params.language.toUpperCase() as Language,
       weakKeys,
       params.wordCount || 30
     );
   } else {
     // Normal passage selection
-    const wordsTarget = params.mode === "words" ? params.wordCount : undefined;
-    const passages = await db.passage.findMany({
+    let passages = await db.passage.findMany({
       where: {
         language: params.language.toUpperCase() as Language,
         ...(params.language === "code" && params.codeLanguage
@@ -209,24 +232,53 @@ export async function createSession(params: CreateSessionRequest) {
         ...(trustTier === "CERTIFICATE"
           ? { charCount: { gte: CERTIFICATE_MIN_PASSAGE_CHARS } }
           : {}),
-        // A words test types the passage's first `wordCount` words, so a
-        // shorter passage would end the test early, below its target.
-        ...(wordsTarget ? { wordCount: { gte: wordsTarget } } : {}),
       },
     });
 
-    // The stored count is not trusted on its own: the target must be met by
-    // the text itself, counted exactly as the client's limitToWords cuts it.
-    const eligible = wordsTarget
-      ? passages.filter((p) => countWords(p.content) >= wordsTarget)
-      : passages;
-
-    if (eligible.length === 0) {
+    if (passages.length === 0) {
       throw new Error("No passages found for the requested criteria");
     }
 
-    passage = eligible[Math.floor(Math.random() * eligible.length)];
+    // A code test without a chosen language must still not mix languages.
+    if (params.language === "code" && !params.codeLanguage) {
+      const picked = passages[Math.floor(Math.random() * passages.length)];
+      passages = passages.filter((p) => p.codeLanguage === picked?.codeLanguage);
+    }
+
+    if (trustTier === "CERTIFICATE") {
+      passage = passages[Math.floor(Math.random() * passages.length)];
+    } else {
+      // One stored passage is too short for most tests, so join several.
+      const composed = composeText(
+        passages.map((p) => p.content),
+        {
+          separator: params.language === "code" ? "\n\n" : " ",
+          ...(params.mode === "timed"
+            ? { minChars: (params.duration ?? 0) * TIMED_CHARS_PER_SECOND }
+            : {}),
+          ...(params.mode === "words" ? { minWords: params.wordCount ?? 0 } : {}),
+        }
+      );
+      if (!composed) {
+        throw new Error("No passages found for the requested criteria");
+      }
+      passage = passages[composed.firstIndex];
+      promptText =
+        params.mode === "words"
+          ? limitToWords(composed.text, params.wordCount ?? 0)
+          : composed.text;
+    }
   }
+
+  // Code indentation is shown but not typed, so it is not part of the text the
+  // trace is verified against.
+  let indents: string[] | undefined;
+  if (params.language === "code") {
+    const split = splitIndentation(promptText ?? passage.content);
+    promptText = split.target;
+    indents = split.indents;
+  }
+  const typedText: string = promptText ?? passage.content;
 
   const integrityToken = randomBytes(32).toString("hex");
   const expiresAt = new Date(Date.now() + SESSION_VALIDITY_MS);
@@ -247,6 +299,7 @@ export async function createSession(params: CreateSessionRequest) {
           trustTier: trustTier,
           status: "PENDING",
           passageId: passage.id,
+          promptText,
           integrityToken,
           expiresAt,
         },
@@ -284,6 +337,7 @@ export async function createSession(params: CreateSessionRequest) {
         trustTier: trustTier,
         status: "PENDING",
         passageId: passage.id,
+        promptText,
         integrityToken,
         expiresAt,
       },
@@ -294,9 +348,10 @@ export async function createSession(params: CreateSessionRequest) {
     sessionId: session.id,
     passage: {
       id: passage.id,
-      content: passage.content,
+      content: typedText,
+      ...(indents ? { indents } : {}),
       difficulty: passage.difficulty,
-      wordCount: passage.wordCount,
+      wordCount: countWords(typedText),
       sourceAttribution: passage.sourceAttribution,
     },
     mode: session.mode,
@@ -501,13 +556,13 @@ export async function submitResult(
             "@/features/typing/lib/reconstruct"
           );
           const rec = reconstructFinalBuffer(
-            session.passage.content,
+            sessionText(session),
             params.eventTrace as any
           );
 
           if (rec.isValidTrace) {
             diagnostics = deriveTraceDiagnostics(
-              session.passage.content,
+              sessionText(session),
               params.eventTrace as EventTrace
             );
             correctChars = rec.correctChars;
@@ -598,9 +653,9 @@ export async function submitResult(
       // Code metrics need per-position errors, which only a reconstructed
       // trace provides (the client's errorMap is keyed by expected character).
       let codeMetrics: Prisma.InputJsonValue | undefined;
-      if (session.mode === "CODE" && diagnostics) {
+      if (session.language === "CODE" && diagnostics) {
         codeMetrics = calculateCodeMetrics(
-          session.passage.content,
+          sessionText(session),
           diagnostics.positionErrors
         ) as unknown as Prisma.InputJsonValue;
       }
@@ -684,7 +739,7 @@ export async function submitResult(
           const { accumulateUserKeyStats } = await import("./practice.service");
           await accumulateUserKeyStats(
             session.userId,
-            session.passage.content,
+            sessionText(session),
             diagnostics.keyErrors as any,
             params.eventTrace.events,
             tx

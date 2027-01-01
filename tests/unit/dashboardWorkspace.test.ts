@@ -171,7 +171,8 @@ describe("display helpers", () => {
     expect(languageLabel("ENGLISH")).toBe("English");
     expect(languageLabel("CODE", "cpp")).toBe("C++");
     expect(languageLabel("CODE", "TYPESCRIPT")).toBe("TypeScript"); // Prisma enum value
-    expect(languageLabel("CODE", "rust")).toBe("rust");
+    expect(languageLabel("CODE", "CSHARP")).toBe("C#");
+    expect(languageLabel("CODE", "cobol")).toBe("cobol");
   });
 
   it("formats practice time and test length", () => {

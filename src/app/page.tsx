@@ -200,7 +200,7 @@ export default async function HomePage() {
               aria-hidden="true"
               className="via-accent/60 absolute inset-x-8 top-0 h-px bg-linear-to-r from-transparent to-transparent"
             />
-            <TypingTest />
+            <TypingTest languagePicker />
           </Card>
 
           <div className="flex flex-wrap justify-center gap-2">

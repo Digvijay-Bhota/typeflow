@@ -243,6 +243,8 @@ export interface PassageData {
   charCount: number;
   codeLanguage?: CodeLanguage;
   sourceAttribution?: string | null;
+  /** Code only: each line's leading whitespace, shown but not typed. */
+  indents?: string[];
 }
 
 // ─── Session Init Response (server → client) ─────────────────────────────────

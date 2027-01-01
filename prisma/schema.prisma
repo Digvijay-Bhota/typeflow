@@ -49,6 +49,13 @@ enum CodeLanguage {
   JAVA
   CPP
   SQL
+  C
+  CSHARP
+  GO
+  RUST
+  PHP
+  HTML
+  CSS
 }
 
 enum Difficulty {
@@ -212,6 +219,9 @@ model TestSession {
   integrityToken String            @unique @db.VarChar(128)
   userId         String?           @db.Uuid
   passageId      String            @db.Uuid
+  /// The text typed, when it is not the stored passage itself: several passages
+  /// joined, fresh practice words, or code without its indentation.
+  promptText     String?           @db.Text
   mode           TypingMode
   language       Language
   codeLanguage   CodeLanguage?

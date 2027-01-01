@@ -50,6 +50,13 @@ export const CODE_LANGUAGES = [
   "java",
   "cpp",
   "sql",
+  "c",
+  "csharp",
+  "go",
+  "rust",
+  "php",
+  "html",
+  "css",
 ] as const;
 export type CodeLanguage = (typeof CODE_LANGUAGES)[number];
 

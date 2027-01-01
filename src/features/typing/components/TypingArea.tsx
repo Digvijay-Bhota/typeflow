@@ -24,8 +24,12 @@ interface TypingAreaProps {
   onPause?: () => void;
   onResume?: () => void;
   onStart?: () => void;
+  /** Escape starts over with a new passage. */
+  onRestart?: () => void;
   className?: string;
   language?: string;
+  /** Code only: each line's leading whitespace, shown but not typed. */
+  indents?: string[] | undefined;
 }
 
 function getSyntaxClass(char: string, isCode: boolean): string {
@@ -42,11 +46,14 @@ function getCharClass(
   currentIdx: number,
   errorMap: ErrorMap,
   char: string,
-  isCode: boolean
+  isCode: boolean,
+  isHindi: boolean
 ): string {
   const syntaxClass = getSyntaxClass(char, isCode);
 
   if (idx === currentIdx) {
+    // A weight change would split a Devanagari syllable from its vowel sign.
+    if (isHindi) return "text-foreground bg-accent/20 rounded-sm";
     return "text-foreground font-black bg-surface-elevated/50";
   }
   if (idx > currentIdx) {
@@ -78,8 +85,10 @@ export function TypingArea({
   onPause,
   onResume,
   onStart,
+  onRestart,
   className,
   language,
+  indents,
 }: TypingAreaProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -94,6 +103,7 @@ export function TypingArea({
 
   const isActive = status === "active" || status === "idle";
   const isCode = language === "code" || language === "CODE";
+  const isHindi = language === "hindi" || language === "HINDI";
 
   const lines = useMemo(() => {
     const l: { char: string; index: number }[][] = [];
@@ -201,14 +211,29 @@ export function TypingArea({
   // it loses focus, so an overlay says where to click to carry on.
   const [focused, setFocused] = useState(false);
 
+  // Passages are NFC; a layout may send a nukta letter as one code point.
+  const typeText = useCallback(
+    (text: string) => {
+      for (const char of text.normalize("NFC")) onKey(char);
+    },
+    [onKey]
+  );
+
   const handleKeyDown = useCallback(
     (e: KeyboardEvent<HTMLDivElement>) => {
       if (status === "completed") return;
       // Browser shortcuts pass through; AltGr / Option characters are typed.
       if (isShortcutKey(e, isApplePlatform)) return;
 
-      // Prevent browser shortcuts kicking in unexpectedly, except specific ones
-      if (e.key === "Tab") {
+      if (e.key === "Escape" && onRestart) {
+        e.preventDefault();
+        onRestart();
+        return;
+      }
+
+      // Tab moves focus as usual unless the text really holds a tab, so a
+      // keyboard user can leave the typing area.
+      if (e.key === "Tab" && chars[currentIndex] === "\t") {
         e.preventDefault();
         if (status === "idle" && onStart) onStart();
         onKey("\t");
@@ -231,10 +256,20 @@ export function TypingArea({
       if (e.key.length === 1) {
         e.preventDefault();
         if (status === "idle" && onStart) onStart();
-        onKey(e.key);
+        typeText(e.key);
       }
     },
-    [status, onStart, onKey, onBackspace, isApplePlatform]
+    [
+      status,
+      chars,
+      currentIndex,
+      onStart,
+      onKey,
+      onBackspace,
+      onRestart,
+      isApplePlatform,
+      typeText,
+    ]
   );
 
   const isComposing = useRef(false);
@@ -248,13 +283,11 @@ export function TypingArea({
         onBackspace();
       } else if (nativeEvent.data) {
         if (status === "idle" && onStart) onStart();
-        for (const char of nativeEvent.data) {
-          onKey(char);
-        }
+        typeText(nativeEvent.data);
       }
       e.currentTarget.value = "";
     },
-    [status, onStart, onKey, onBackspace]
+    [status, onStart, onBackspace, typeText]
   );
 
   const handleCompositionStart = useCallback(() => {
@@ -266,13 +299,11 @@ export function TypingArea({
       isComposing.current = false;
       if (e.data) {
         if (status === "idle" && onStart) onStart();
-        for (const char of e.data) {
-          onKey(char);
-        }
+        typeText(e.data);
       }
       e.currentTarget.value = "";
     },
-    [status, onStart, onKey]
+    [status, onStart, typeText]
   );
 
   const overlayMessage =
@@ -293,6 +324,7 @@ export function TypingArea({
       ref={containerRef}
       role="textbox"
       tabIndex={0}
+      lang={isHindi ? "hi" : undefined}
       onKeyDown={handleKeyDown}
       onClick={focusContainer}
       onFocus={() => {
@@ -309,7 +341,8 @@ export function TypingArea({
         }
       }}
       className={cn(
-        "relative cursor-text font-mono text-xl leading-relaxed outline-none select-none md:text-2xl",
+        "relative cursor-text text-xl leading-relaxed outline-none select-none md:text-2xl",
+        isHindi ? "font-devanagari leading-loose" : "font-mono",
         "h-[220px] overflow-hidden rounded-2xl p-6 transition-all",
         "focus-within:ring-accent/40 focus-within:ring-2",
         !isActive && "opacity-60",
@@ -380,13 +413,17 @@ export function TypingArea({
                 </div>
               )}
               <div className="flex-1">
+                {indents?.[lineIdx] ? (
+                  <span aria-hidden="true">{indents[lineIdx]}</span>
+                ) : null}
                 {line.map(({ char, index }) => {
                   const charClass = getCharClass(
                     index,
                     currentIndex,
                     errorMap,
                     char,
-                    isCode
+                    isCode,
+                    isHindi
                   );
                   let displayChar = char;
                   if (char === "\n") displayChar = isCode ? "↵\n" : "\n";
