@@ -360,7 +360,8 @@ describe("server/client boundary", () => {
   // Components"): SiteHeader once passed them to NavLink, which passed every
   // happy-dom test but failed every server render.
   const CLIENT = ["NavLink", "PrimaryNav", "DashboardNav", "MobileNav", "ThemeToggle"];
-  const ALLOWED_PROPS = new Set(["signedIn", "className", "key"]);
+  // signedIn and accountsOpen are plain booleans.
+  const ALLOWED_PROPS = new Set(["signedIn", "accountsOpen", "className", "key"]);
   const serverFiles = [
     "src/components/shell/SiteHeader.tsx",
     "src/components/shell/SiteFooter.tsx",

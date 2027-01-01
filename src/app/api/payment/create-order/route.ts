@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getAuthenticatedUser } from "@/server/services/auth.service";
 import { createCertificateOrder } from "@/server/services/payment.service";
 import { getServerEnv } from "@/lib/env";
+import { isDemoMode, DEMO_DISABLED_ERROR } from "@/lib/demo";
 
 import { rateLimit } from "@/server/middleware/rateLimit";
 import { isServiceError } from "@/server/errors";
@@ -10,6 +11,9 @@ import { z } from "zod";
 const CreateOrderSchema = z.object({ certificateId: z.string().min(1).max(40) });
 
 export async function POST(req: NextRequest) {
+  // Public demo: never create a Razorpay order, whoever asks.
+  if (isDemoMode()) return NextResponse.json(DEMO_DISABLED_ERROR, { status: 403 });
+
   try {
     const ip = req.headers.get("x-forwarded-for") || "127.0.0.1";
     const { success } = await rateLimit(`payment_order_${ip}`, 10, 60000);

@@ -6,6 +6,7 @@ import { headers } from "next/headers";
 import { createHash } from "crypto";
 import { createClient } from "@/lib/supabase/server";
 import { rateLimit } from "@/server/middleware/rateLimit";
+import { isDemoMode, DEMO_CLOSED_MESSAGE } from "@/lib/demo";
 import {
   LOGIN_IP_LIMIT,
   LOGIN_EMAIL_LIMIT,
@@ -30,6 +31,9 @@ function hashEmail(email: string): string {
 }
 
 export async function login(formData: FormData) {
+  // Demo mode: refuse before touching the rate limiter or Supabase.
+  if (isDemoMode()) redirect(`/login?error=${encodeURIComponent(DEMO_CLOSED_MESSAGE)}`);
+
   const email = formData.get("email") as string;
   const password = formData.get("password") as string;
   const claimToken = formData.get("claimToken") as string | null;
@@ -67,6 +71,8 @@ export async function login(formData: FormData) {
 }
 
 export async function signup(formData: FormData) {
+  if (isDemoMode()) redirect(`/signup?error=${encodeURIComponent(DEMO_CLOSED_MESSAGE)}`);
+
   const email = formData.get("email") as string;
   const password = formData.get("password") as string;
   const displayName = formData.get("displayName") as string;

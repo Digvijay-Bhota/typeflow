@@ -22,7 +22,14 @@ const BACKGROUND = ["#main-content", "[data-site-footer]"];
  * toggle; following a link, a route change or growing to desktop width
  * closes it.
  */
-export function MobileNav({ signedIn }: { signedIn: boolean }) {
+export function MobileNav({
+  signedIn,
+  accountsOpen = true,
+}: {
+  signedIn: boolean;
+  /** False in the public demo: the log in / sign up buttons are not shown. */
+  accountsOpen?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -137,7 +144,7 @@ export function MobileNav({ signedIn }: { signedIn: boolean }) {
                 </button>
               </form>
             </>
-          ) : (
+          ) : accountsOpen ? (
             <div className="flex flex-col gap-2 pt-1">
               <ButtonLink
                 href="/signup"
@@ -157,7 +164,7 @@ export function MobileNav({ signedIn }: { signedIn: boolean }) {
                 Log in
               </ButtonLink>
             </div>
-          )}
+          ) : null}
         </nav>
       </div>
     </div>

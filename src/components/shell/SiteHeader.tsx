@@ -5,6 +5,7 @@ import { Button, ButtonLink, Container } from "@/components/ui";
 import { MobileNav } from "./MobileNav";
 import { PrimaryNav } from "./PrimaryNav";
 import { ThemeToggle } from "./ThemeToggle";
+import { isDemoMode } from "@/lib/demo";
 
 /**
  * The site header. A server component: only the pieces that need the browser
@@ -13,6 +14,8 @@ import { ThemeToggle } from "./ThemeToggle";
  * record, and never nav items, whose icons are components).
  */
 export function SiteHeader({ signedIn }: { signedIn: boolean }) {
+  // Public demo: no log in / sign up links (the pages and actions are closed too).
+  const accountsOpen = !isDemoMode();
   return (
     // Solid background, no backdrop-filter: a filter would become the containing
     // block of the mobile menu's fixed panel and clip it to the header.
@@ -50,7 +53,7 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
                   </Button>
                 </form>
               </>
-            ) : (
+            ) : accountsOpen ? (
               <>
                 <ButtonLink href="/login" variant="ghost" size="sm">
                   Log in
@@ -59,9 +62,9 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
                   Sign up
                 </ButtonLink>
               </>
-            )}
+            ) : null}
           </div>
-          <MobileNav signedIn={signedIn} />
+          <MobileNav signedIn={signedIn} accountsOpen={accountsOpen} />
         </div>
       </Container>
     </header>

@@ -20,6 +20,7 @@ import { z } from "zod";
 import { requireAuthenticatedUser } from "@/server/services/auth.service";
 import { createProSubscription } from "@/server/services/subscription.service";
 import { SUBSCRIPTION_INTERVALS } from "@/lib/constants";
+import { isDemoMode, DEMO_DISABLED_ERROR } from "@/lib/demo";
 
 import { rateLimit } from "@/server/middleware/rateLimit";
 
@@ -30,6 +31,9 @@ const CreateSubscriptionSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
+  // Public demo: never create a Razorpay subscription, whoever asks.
+  if (isDemoMode()) return NextResponse.json(DEMO_DISABLED_ERROR, { status: 403 });
+
   try {
     const ip = req.headers.get("x-forwarded-for") || "127.0.0.1";
     const { success } = await rateLimit(`sub_create_${ip}`, 10, 60000);

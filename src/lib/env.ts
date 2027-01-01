@@ -58,6 +58,9 @@ const serverSchema = z
     CRON_SECRET: z.string().optional(),
     /// off (default) | report | apply
     PAYMENT_RECONCILE_MODE: z.string().optional(),
+    /// Subscription reconciliation: off (default) | report. Any other value is
+    /// off. There is no apply mode (subscription.reconciliation.service.ts).
+    SUBSCRIPTION_RECONCILE_MODE: z.string().optional(),
 
     /// Non-production only: the production Supabase project ref (public, not a
     /// secret), so a remote non-production database or Supabase URL can be shown
@@ -95,6 +98,9 @@ const clientSchema = z.object({
   NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(1),
   NEXT_PUBLIC_APP_URL: z.string().url().default("http://localhost:3000"),
   NEXT_PUBLIC_RAZORPAY_KEY_ID: z.string().min(1),
+  // Guest-only public demo. Listed here for the record; src/lib/demo.ts reads it directly
+  // so that pages do not depend on the other client variables. Only "true" turns it on.
+  NEXT_PUBLIC_DEMO_MODE: z.string().optional(),
 });
 
 // ─── Parse & validate ─────────────────────────────────────────────────────────
@@ -148,6 +154,7 @@ export function getServerEnv(): z.infer<typeof serverSchema> {
         TEST_REDIS_URL: process.env.TEST_REDIS_URL,
         CRON_SECRET: process.env.CRON_SECRET,
         PAYMENT_RECONCILE_MODE: process.env.PAYMENT_RECONCILE_MODE,
+        SUBSCRIPTION_RECONCILE_MODE: process.env.SUBSCRIPTION_RECONCILE_MODE,
         PRODUCTION_SUPABASE_PROJECT_REF: process.env.PRODUCTION_SUPABASE_PROJECT_REF,
       },
       "server"
@@ -198,6 +205,7 @@ export function getClientEnv(): z.infer<typeof clientSchema> {
         NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env["NEXT_PUBLIC_SUPABASE_ANON_KEY"],
         NEXT_PUBLIC_APP_URL: process.env["NEXT_PUBLIC_APP_URL"],
         NEXT_PUBLIC_RAZORPAY_KEY_ID: process.env["NEXT_PUBLIC_RAZORPAY_KEY_ID"],
+        NEXT_PUBLIC_DEMO_MODE: process.env["NEXT_PUBLIC_DEMO_MODE"],
       },
       "client"
     );
