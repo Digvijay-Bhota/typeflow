@@ -16,6 +16,24 @@ import { calculateConsistency, calculateWpm } from "./metrics";
 /** Same sampling interval the client engine uses for consistency. */
 export const TRACE_INTERVAL_MS = 5_000;
 
+/** How far short of a timed test's duration the server clock may read. */
+const TIMED_END_TOLERANCE_MS = 2_000;
+
+/**
+ * Where sampling ends for a timed test that ran its full duration: at the
+ * duration, not at the last keypress, so the final interval is not lost.
+ * Undefined otherwise (sampling then ends at the last event).
+ */
+export function timedTraceEndMs(
+  mode: string | null | undefined,
+  durationSeconds: number | null | undefined,
+  elapsedMs: number | null | undefined
+): number | undefined {
+  if (mode !== "TIMED" || !durationSeconds || !elapsedMs) return undefined;
+  const durationMs = durationSeconds * 1_000;
+  return elapsedMs >= durationMs - TIMED_END_TOLERANCE_MS ? durationMs : undefined;
+}
+
 /** How many recent wrong keys are kept per expected key (mirrors the engine). */
 const MAX_ACTUAL_SAMPLES = 5;
 
@@ -43,12 +61,14 @@ export interface TraceDiagnostics {
  * characters remaining in the buffer at each boundary (the same basis as
  * reconstruction), so typing and deleting correct characters cannot inflate it.
  *
- * Formula (per interval boundary t = k × 5 s, up to the last event):
+ * Formula (per interval boundary t = k × 5 s, up to endMs, or to the last
+ * event when endMs is not given):
  *   intervalWpm(t) = calculateWpm(correctCharsInBuffer(t), t)
  */
 export function deriveTraceDiagnostics(
   passage: string,
-  eventTrace: EventTrace
+  eventTrace: EventTrace,
+  endMs?: number
 ): TraceDiagnostics {
   const keyErrors: KeyErrorMap = {};
   const positionErrors: ErrorMap = {};
@@ -104,6 +124,11 @@ export function deriveTraceDiagnostics(
         }
       }
     }
+  }
+
+  while (endMs !== undefined && nextBoundary <= endMs) {
+    intervalWpms.push(calculateWpm(correctInBuffer, nextBoundary));
+    nextBoundary += TRACE_INTERVAL_MS;
   }
 
   return {

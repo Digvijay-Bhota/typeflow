@@ -91,7 +91,9 @@ export function ResultClient({
   const netWpm = Number(result.netWpm ?? 0).toFixed(1);
   const rawWpm = Math.round(result.rawWpm || wpm);
   const accuracy = Math.round(result.accuracy * 100);
-  const consistency = result.consistency ? Math.round(result.consistency * 100) : 0;
+  // Null means too few samples to score, which is not the same as 0%.
+  const consistency =
+    result.consistency == null ? null : Math.round(result.consistency * 100);
 
   const isVerified = result.integrityStatus === "VERIFIED";
 
@@ -196,8 +198,8 @@ export function ResultClient({
             Consistency
           </span>
           <span className="text-foreground text-6xl font-black">
-            {consistency}
-            <span className="text-muted ml-1 text-2xl">%</span>
+            {consistency ?? "N/A"}
+            {consistency !== null && <span className="text-muted ml-1 text-2xl">%</span>}
           </span>
         </div>
         <div className="bg-surface border-border flex flex-col items-center justify-center rounded-3xl border p-8 text-center shadow-sm">

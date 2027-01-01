@@ -1,5 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { deriveTraceDiagnostics } from "@/features/typing/lib/traceAnalysis";
+import {
+  deriveTraceDiagnostics,
+  timedTraceEndMs,
+} from "@/features/typing/lib/traceAnalysis";
 import { calculateCodeMetrics } from "@/features/typing/lib/codeMetrics";
 import { calculateConsistency } from "@/features/typing/lib/metrics";
 
@@ -102,6 +105,27 @@ describe("deriveTraceDiagnostics", () => {
     const d = deriveTraceDiagnostics("ab", trace([[100, 0, 0, "a"]]));
     expect(d.intervalWpms).toEqual([]);
     expect(d.consistency).toBeNull();
+  });
+
+  it("samples up to the end of a timed test, past the last keypress", () => {
+    const keys = trace([
+      [1_000, 0, 0, "a"],
+      [11_000, 0, 1, "b"],
+    ]);
+
+    expect(deriveTraceDiagnostics("ab", keys).intervalWpms).toHaveLength(2);
+
+    const d = deriveTraceDiagnostics("ab", keys, 15_000);
+    expect(d.intervalWpms).toHaveLength(3);
+    expect(d.consistency).not.toBeNull();
+  });
+
+  it("ends a timed test at its duration only when it ran that long", () => {
+    expect(timedTraceEndMs("TIMED", 15, 15_025)).toBe(15_000);
+    expect(timedTraceEndMs("TIMED", 15, 13_500)).toBe(15_000);
+    expect(timedTraceEndMs("TIMED", 15, 9_000)).toBeUndefined();
+    expect(timedTraceEndMs("WORDS", 15, 15_025)).toBeUndefined();
+    expect(timedTraceEndMs("TIMED", null, 15_025)).toBeUndefined();
   });
 
   it("feeds code metrics per-position errors, not per-key ones", () => {
