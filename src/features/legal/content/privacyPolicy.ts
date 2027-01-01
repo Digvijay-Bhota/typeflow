@@ -3,8 +3,7 @@
 // result pages" and the two sharing bullets in section 5), written from the
 // product's actual behaviour.
 // Support email changed by the operator to storiesbeyondmiles@gmail.com (1 January 2027).
-// Correspondence address completed with its PIN code (140307) and confirmed by
-// the operator (9 October 2026); the PIN-code notes are removed.
+// Correspondence address changed by the operator to Shimla, Himachal Pradesh, India (1 January 2027).
 // A working draft: see LEGAL_PAGES_DRAFT in ../legalPages.ts before publishing.
 // Rendered by parseLegalMarkdown: headings, paragraphs (each line break kept),
 // lists, **bold**, *italic* and --- only.
@@ -17,7 +16,7 @@ This Privacy Policy explains how **Digvijay Bhota, operator of TypeFlow** (“Ty
 TypeFlow is operated by an individual and is not represented as a separately incorporated company.
 
 **Privacy contact:** storiesbeyondmiles@gmail.com
-**Correspondence address:** 266, White City, near Rai Farms, Sector 114, Mohali, Punjab 140307, India.
+**Correspondence address:** Shimla, Himachal Pradesh, India.
 
 ## 1. Scope
 

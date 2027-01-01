@@ -153,9 +153,8 @@ describe("policy content", () => {
     expect(LEGAL_PAGE_SOURCES["/contact"]).toContain("Important pre-publication items");
   });
 
-  it("shows the confirmed correspondence address, with its PIN code, wherever it appears", () => {
-    const address =
-      "266, White City, near Rai Farms, Sector 114, Mohali, Punjab 140307, India";
+  it("shows the correspondence address (city and state only) wherever it appears", () => {
+    const address = "Shimla, Himachal Pradesh, India";
     expect(LEGAL_PAGE_SOURCES["/terms"]).toContain(
       `**Correspondence address:** ${address}.`
     );
@@ -166,15 +165,13 @@ describe("policy content", () => {
       `**Correspondence address:** ${address}`
     );
     expect(LEGAL_PAGE_SOURCES["/contact"]).toContain(`**Postal address:** ${address}`);
-    expect(ALL_TEXT.split(address)).toHaveLength(5); // four occurrences
+    // Four address lines, the two "operator based in" sentences and the change note.
+    expect(ALL_TEXT.split(address)).toHaveLength(8);
 
-    // No address without its PIN code, and no note left saying it is unconfirmed.
-    expect(ALL_TEXT).not.toContain("Sector 114, Mohali, Punjab, India");
-    expect(ALL_TEXT).not.toMatch(
-      /PIN code (before|to be confirmed)|PIN code to be|address\/PIN code|confirms the PIN code/i
-    );
+    // The earlier Mohali street address and PIN code are gone everywhere.
+    expect(ALL_TEXT).not.toMatch(/Mohali|Punjab|White City|Rai Farms|140307/);
     expect(LEGAL_PAGE_SOURCES["/contact"]).toContain(
-      "The operator has confirmed the full correspondence address, including its PIN code, and is comfortable publishing it"
+      "The operator changed the correspondence address to Shimla, Himachal Pradesh, India on 1 January 2027 and chose to publish the city and state only."
     );
     const { container } = render(h(LegalPage, { href: "/contact" }));
     expect(container.textContent).toContain(address);
@@ -250,8 +247,8 @@ describe("policy content", () => {
 
   it("invents no company, registration, phone number or PIN code", () => {
     expect(ALL_TEXT).not.toMatch(/Pvt\.?|Private Limited|\bLLP\b|GSTIN|Udyam|CIN:/);
-    // The only six-digit number is the PIN code the operator supplied.
-    expect(new Set(ALL_TEXT.match(/\b\d{6}\b/g))).toEqual(new Set(["140307"]));
+    // No six-digit number (PIN code) appears: the operator published city and state only.
+    expect(ALL_TEXT.match(/\b\d{6}\b/g)).toBeNull();
     expect(ALL_TEXT).not.toMatch(/(\+91[\s-]?)?\b[6-9]\d{4}[\s-]?\d{5}\b/); // mobile number
     expect(ALL_TEXT).not.toMatch(/\b(1800|1860)[\s-]?\d{3}[\s-]?\d{4}\b/); // toll-free
   });
