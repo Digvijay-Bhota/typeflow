@@ -364,7 +364,9 @@ describe("submitResult — paste and diagnostics (real path)", () => {
     const row = await db.testResult.findUniqueOrThrow({
       where: { sessionId: session.id },
     });
-    const expected = deriveTraceDiagnostics(content, trace as never);
+    // The session ran its full 15 s, so sampling runs to the end of the test.
+    const expected = deriveTraceDiagnostics(content, trace as never, 15_000);
+    expect(expected.consistency).not.toBeNull();
     expect(row.scoringSource).toBe("SERVER_RECONSTRUCTED");
     expect(row.errorMap).toEqual(expected.keyErrors);
     expect(row.errorMap).not.toHaveProperty("q");
