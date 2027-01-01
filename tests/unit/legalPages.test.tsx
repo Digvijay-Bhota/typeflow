@@ -26,7 +26,7 @@ import { VERIFICATION_MESSAGES, verificationState } from "@/lib/certificateStatu
 afterEach(cleanup);
 
 const ALL_TEXT = Object.values(LEGAL_PAGE_SOURCES).join("\n");
-const SUPPORT_EMAIL = "xvshady585@gmail.com";
+const SUPPORT_EMAIL = "storiesbeyondmiles@gmail.com";
 
 describe("parseLegalMarkdown", () => {
   it("parses headings with unique ids, lists, line breaks, emphasis and rules", () => {
@@ -94,7 +94,7 @@ describe.each(LEGAL_PAGES.map((p) => [p.href, p] as const))("%s", (href, page) =
     render(h(LegalPage, { href }));
 
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
-    expect(screen.getByText(/^Last updated: 9 October 2026$/)).toBeTruthy();
+    expect(screen.getByText(/^Last updated: 1 January 2027$/)).toBeTruthy();
 
     const related = screen.getByRole("navigation", { name: "Related policies" });
     const links = within(related)
@@ -180,18 +180,19 @@ describe("policy content", () => {
     expect(container.textContent).toContain(address);
   });
 
-  it("records the support email as confirmed, with no note left asking to verify it", () => {
-    // The operator confirmed the address and that its inbox is monitored.
-    expect(ALL_TEXT).not.toMatch(
-      /verify (this|the) email|verif(y|ies) that \*\*xvshady|email’s spelling and monitoring|correctly spelled and monitored before/i
-    );
-    for (const href of ["/terms", "/privacy", "/cancellation-policy"] as const) {
-      expect(LEGAL_PAGE_SOURCES[href], href).toContain(
-        "The operator has confirmed that this email address is correct and that its inbox is monitored"
-      );
-    }
+  it("records the support email change and asks for the new inbox to be confirmed", () => {
+    // The 9 October confirmation was for the earlier address, so no page may
+    // still claim that the current address was confirmed as monitored.
+    expect(ALL_TEXT).not.toMatch(/inbox is monitored \(9 October 2026\)/);
+    expect(ALL_TEXT).not.toContain("xvshady585");
     expect(LEGAL_PAGE_SOURCES["/contact"]).toContain(
-      `The operator has confirmed that **${SUPPORT_EMAIL}** is spelled correctly, accessible and monitored`
+      `The operator changed the support email to **${SUPPORT_EMAIL}** on 1 January 2027. Confirm that this inbox is monitored before publication.`
+    );
+  });
+
+  it("gives the operator's GitHub profile as a second way to make contact", () => {
+    expect(LEGAL_PAGE_SOURCES["/contact"]).toContain(
+      "**GitHub:** https://github.com/Digvijay-Bhota"
     );
   });
 
@@ -217,7 +218,7 @@ describe("policy content", () => {
   });
 
   it("shows the corrected support email on every page, and never the earlier misspelling", () => {
-    // The pack had xvshad585@gmail.com; the operator corrected it to SUPPORT_EMAIL.
+    // The pack had xvshad585@gmail.com; the operator later chose SUPPORT_EMAIL.
     const misspelled = /xvshad585/;
     expect(ALL_TEXT).not.toMatch(misspelled);
     for (const { href } of LEGAL_PAGES) {

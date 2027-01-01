@@ -1,18 +1,17 @@
 // CANCELLATION_POLICY.md from the operator's legal pages pack (9 October 2026), verbatim.
-// Support email corrected by the operator to xvshady585@gmail.com, and confirmed
-// as monitored (9 October 2026); the email-verification notes say so.
+// Support email changed by the operator to storiesbeyondmiles@gmail.com (1 January 2027).
 // A working draft: see LEGAL_PAGES_DRAFT in ../legalPages.ts before publishing.
 // Rendered by parseLegalMarkdown: headings, paragraphs (each line break kept),
 // lists, **bold**, *italic* and --- only.
 export const CANCELLATION_POLICY = `# TypeFlow Subscription Cancellation Policy
 
-**Last updated: 9 October 2026**
+**Last updated: 1 January 2027**
 
 This Policy explains how to cancel TypeFlow Pro and what happens after cancellation.
 
 ## 1. How to cancel
 
-You may cancel your Pro subscription using the billing controls available in your TypeFlow account. If you cannot access the control, email **xvshady585@gmail.com** from your account email and include your subscription reference. We will help you locate the correct subscription.
+You may cancel your Pro subscription using the billing controls available in your TypeFlow account. If you cannot access the control, email **storiesbeyondmiles@gmail.com** from your account email and include your subscription reference. We will help you locate the correct subscription.
 
 Do not email passwords, one-time passcodes, full payment-card details or account tokens.
 
@@ -42,5 +41,5 @@ Once a subscription is cancelled or reaches the end of its paid period, Pro feat
 
 ## 7. Contact
 
-Email **xvshady585@gmail.com** for cancellation help. The operator has confirmed that this email address is correct and that its inbox is monitored (9 October 2026).
+Email **storiesbeyondmiles@gmail.com** for cancellation help.
 `;
