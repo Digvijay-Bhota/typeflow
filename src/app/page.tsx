@@ -43,6 +43,7 @@ import {
   CERTIFICATE_MIN_WPM,
   CERTIFICATE_PRICE_INR,
 } from "@/lib/constants";
+import { isDemoMode } from "@/lib/demo";
 import { TypingTest } from "@/features/typing/components/TypingTest";
 import { getAuthenticatedUser } from "@/server/services/auth.service";
 import { Badge, ButtonLink, Card, Container, cn } from "@/components/ui";
@@ -414,7 +415,9 @@ export default async function HomePage() {
             <p className="text-secondary max-w-md text-pretty sm:text-lg">
               {user
                 ? "Pick up where you left off, or start a fresh test."
-                : "It takes a minute and no account. Sign up when you want to keep your results."}
+                : isDemoMode()
+                  ? "It takes a minute and no account."
+                  : "It takes a minute and no account. Sign up when you want to keep your results."}
             </p>
             <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
               <ButtonLink href="/typing-test" size="lg" className={PRESS_FEEDBACK}>
@@ -425,7 +428,7 @@ export default async function HomePage() {
                 <ButtonLink href="/dashboard" variant="secondary" size="lg">
                   Open dashboard
                 </ButtonLink>
-              ) : (
+              ) : isDemoMode() ? null : (
                 <ButtonLink href="/signup" variant="secondary" size="lg">
                   Create a free account
                 </ButtonLink>
