@@ -24,6 +24,21 @@ Never put a secret value in this file, a PR, an issue or a log. Refer to secrets
 2. **Check staging.** `curl` staging `/api/health` with the `x-vercel-protection-bypass` header read from `~/.typeflow-vercel-bypass`. Verify: HTTP 200 with `"db":"connected"` and `"redis":"connected"`, and HTTP 302 without the header.
 3. **Bring staging up to date.** Fast-forward `fix/security-and-e2e-enforcement` to `main` and push. Verify: the staging deployment is READY at the `main` commit.
 
+## Public guest demo (optional, before the paid launch)
+
+`NEXT_PUBLIC_DEMO_MODE=true` turns Production into a guest-only demo: the typing test, practice and leaderboard work without an account, log in and sign up are closed, checkout is refused on the server (`/api/payment/create-order` and `/api/subscription/create` return 403 `DEMO_MODE`), and a banner says so. It does not replace the launch blockers below: it is a way to show the site while no payment is taken. The Hobby plan allows this only because nothing is sold.
+
+1. **Databases.** Restore any paused project. Verify: `ACTIVE_HEALTHY`.
+2. **Close sign-ups at the source.** In Supabase → Authentication, turn off new sign-ups for Production. The demo closes the pages and server actions, but Supabase's own sign-up endpoint stays open until this is done.
+3. **Switch the mode on.** Set `NEXT_PUBLIC_DEMO_MODE=true` for Production only, then redeploy. It is inlined at build time, so the value is not read until the next build.
+4. **Make Production public.** Same change as blocker 6 (Standard Protection). Once public, the daily reconciliation cron also starts reaching Production (blocker 7).
+5. **Verify.**
+   - An anonymous GET of `/` returns 200 and shows the banner.
+   - `/login` and `/signup` show "Accounts are closed".
+   - A POST to `/api/payment/create-order` returns 403 with `DEMO_MODE`.
+   - A preview URL still returns 302.
+6. **Switching it off.** Unset the variable, redeploy and re-enable sign-ups. Then work through the launch blockers.
+
 ## Launch blockers (in order)
 
 Do not accept a real payment until every item is checked.

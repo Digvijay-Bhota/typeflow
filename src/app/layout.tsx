@@ -41,6 +41,8 @@ import { ExperienceProvider } from "@/components/providers/ExperienceProvider";
 import { SiteHeader } from "@/components/shell/SiteHeader";
 import { SiteFooter } from "@/components/shell/SiteFooter";
 import { SkipLink } from "@/components/shell/SkipLink";
+import { DemoBanner } from "@/components/shell/DemoBanner";
+import { isDemoMode } from "@/lib/demo";
 import { getAuthenticatedUser } from "@/server/services/auth.service";
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -61,6 +63,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         >
           <ExperienceProvider>
             <SkipLink />
+            {isDemoMode() && <DemoBanner />}
             <SiteHeader signedIn={Boolean(user)} />
             {/* The skip link's target. tabIndex -1 lets it take focus; a
                 non-interactive landmark, so it draws no focus ring. */}
