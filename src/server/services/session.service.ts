@@ -23,6 +23,7 @@ import {
 } from "@/features/typing/lib/prompt";
 import {
   deriveTraceDiagnostics,
+  timedTraceEndMs,
   type TraceDiagnostics,
 } from "@/features/typing/lib/traceAnalysis";
 import { assessTracePlausibility } from "@/features/typing/lib/tracePlausibility";
@@ -563,7 +564,8 @@ export async function submitResult(
           if (rec.isValidTrace) {
             diagnostics = deriveTraceDiagnostics(
               sessionText(session),
-              params.eventTrace as EventTrace
+              params.eventTrace as EventTrace,
+              timedTraceEndMs(session.mode, session.duration, actualElapsedMs)
             );
             correctChars = rec.correctChars;
             incorrectChars = rec.incorrectChars;

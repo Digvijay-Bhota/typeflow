@@ -1,5 +1,8 @@
 import { evaluateCertificateEligibility } from "@/lib/certificateEligibility";
-import { deriveTraceDiagnostics } from "@/features/typing/lib/traceAnalysis";
+import {
+  deriveTraceDiagnostics,
+  timedTraceEndMs,
+} from "@/features/typing/lib/traceAnalysis";
 
 /** Interval WPM from the stored trace, when the result was reconstructed from it. */
 function traceIntervalWpms(result: any): number[] | null {
@@ -12,7 +15,12 @@ function traceIntervalWpms(result: any): number[] | null {
   ) {
     return null;
   }
-  return deriveTraceDiagnostics(passage, result.eventTrace).intervalWpms;
+  const endMs = timedTraceEndMs(
+    result.session?.mode,
+    result.session?.duration,
+    result.elapsedMs
+  );
+  return deriveTraceDiagnostics(passage, result.eventTrace, endMs).intervalWpms;
 }
 
 /**

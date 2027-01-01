@@ -46,6 +46,13 @@ describe("ResultClient Analytics improvements", () => {
     },
   };
 
+  it("shows N/A, not 0%, when consistency could not be scored", () => {
+    const html = renderToStaticMarkup(
+      <ResultClient result={{ ...baseResult, consistency: null }} />
+    );
+    expect(html).toContain("N/A");
+  });
+
   it("renders AccuracyPanel and WeakKeys when errors exist", () => {
     const errorMap = {
       a: { expected: "a", count: 3, corrected: 1, uncorrected: 2 },
