@@ -77,6 +77,14 @@ const APPLIED_MIGRATIONS: [string, string][] = [
     "20260930000000_words_mode_passages",
     "562ce1dc579542aac7aaed811d069add4ab3304fe2824ccd96966394c5d32962",
   ],
+  [
+    "20270101000000_session_text_and_code_languages",
+    "da692e41fd5a54b485bb88cf2f0583d2226ebb0972b861a22c920036e98ba6e8",
+  ],
+  [
+    "20270101000100_hindi_and_code_passages",
+    "fed1cfff8f9c4c7ca3665c1aaedf4a9a7810498790e4eba7eed1d9eec575bdd6",
+  ],
 ];
 
 describe("applied migrations are immutable", () => {
