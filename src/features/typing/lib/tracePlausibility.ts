@@ -12,11 +12,11 @@
  * trace. It raises the cost of the cheap attacks. Server-timed checkpoints
  * (the server records when progress arrives) are the stronger defence.
  *
- * The default thresholds are deliberately generous first guesses. Run this in
- * log-only mode on real traffic and tune them before letting it change a
- * result. Also check how the client timestamps events: if keystrokes are
- * batched per animation frame, many 0 ms gaps are normal and the fast-gap
- * check must be loosened.
+ * The default thresholds are deliberately generous. Only the clear-cut checks
+ * (peak speed, burst, uniform gaps) set `requiresReview`, which the session
+ * service acts on. Fast-gap share and coverage are log-only: an IME or swipe
+ * keyboard commits a whole word at once, giving many 0 ms gaps, and a typist
+ * may simply stop early.
  *
  * Call it only with a trace that reconstructFinalBuffer() accepted.
  */
@@ -34,6 +34,10 @@ export interface PlausibilityThresholds {
   peakReviewWpm: number;
   /** Peak speed in any window above this is invalid. */
   peakInvalidWpm: number;
+  /** Short window for the burst check; it applies to traces of any length. */
+  burstWindowMs: number;
+  /** More key presses than this inside one burst window needs review. */
+  burstReviewKeys: number;
   /** A gap between two key presses shorter than this counts as fast. */
   fastGapMs: number;
   /** Share of fast gaps above which the trace goes to review. */
@@ -61,6 +65,8 @@ export const DEFAULT_PLAUSIBILITY_THRESHOLDS: PlausibilityThresholds = {
   peakWindowMs: 5_000,
   peakReviewWpm: 260,
   peakInvalidWpm: 400,
+  burstWindowMs: 1_000,
+  burstReviewKeys: 30, // 30 keys in 1 s = 360 WPM
   fastGapMs: 15,
   fastGapReviewShare: 0.25,
   fastGapInvalidShare: 0.6,
@@ -88,6 +94,8 @@ export interface PlausibilityOptions {
 
 export interface PlausibilityMetrics {
   keystrokes: number;
+  /** Most key presses inside any single burst window. */
+  burstKeys: number;
   /** Highest speed seen in any window, as WPM (raw keys / 5). */
   peakWindowWpm: number;
   /** Share of gaps between key presses shorter than fastGapMs. */
@@ -102,12 +110,21 @@ export interface PlausibilityResult {
   verdict: PlausibilityVerdict;
   reasons: string[];
   metrics: PlausibilityMetrics;
+  /** True when a clear-cut check failed: the result must not be VERIFIED. */
+  requiresReview: boolean;
   /** True when the trace was too short for the statistical checks. */
   insufficientData: boolean;
 }
 
 function emptyMetrics(keystrokes: number): PlausibilityMetrics {
-  return { keystrokes, peakWindowWpm: 0, fastGapShare: 0, coverage: null, gapCv: null };
+  return {
+    keystrokes,
+    burstKeys: 0,
+    peakWindowWpm: 0,
+    fastGapShare: 0,
+    coverage: null,
+    gapCv: null,
+  };
 }
 
 function keyPressTimes(events: TraceEvents): number[] {
@@ -128,8 +145,8 @@ function gapsBetween(times: readonly number[]): number[] {
   return gaps;
 }
 
-/** Highest speed over any window starting at a key press, as WPM. */
-function peakWindowWpm(times: readonly number[], windowMs: number): number {
+/** Most key presses in any window that starts at a key press. */
+function maxKeysInWindow(times: readonly number[], windowMs: number): number {
   let peak = 0;
   let end = 0;
   for (let start = 0; start < times.length; start++) {
@@ -142,7 +159,7 @@ function peakWindowWpm(times: readonly number[], windowMs: number): number {
     }
     peak = Math.max(peak, end - start);
   }
-  return peak / CHARS_PER_WORD / (windowMs / 60_000);
+  return peak;
 }
 
 function shareWhere(
@@ -213,6 +230,7 @@ export function assessTracePlausibility(
         verdict: "INVALID",
         reasons: ["Event timestamps are out of order"],
         metrics: emptyMetrics(0),
+        requiresReview: true,
         insufficientData: false,
       };
     }
@@ -220,17 +238,22 @@ export function assessTracePlausibility(
   }
 
   const times = keyPressTimes(events);
+  const burstKeys = maxKeysInWindow(times, t.burstWindowMs);
+  const isBurst = burstKeys > t.burstReviewKeys;
+  const burstText = `${burstKeys} keystrokes within ${t.burstWindowMs / 1000}s`;
   if (times.length < t.minKeystrokes) {
     return {
-      verdict: "OK",
-      reasons: [],
-      metrics: emptyMetrics(times.length),
+      verdict: isBurst ? "REVIEW" : "OK",
+      reasons: isBurst ? [burstText] : [],
+      metrics: { ...emptyMetrics(times.length), burstKeys },
+      requiresReview: isBurst,
       insufficientData: true,
     };
   }
 
   const gaps = gapsBetween(times);
-  const peakWpm = peakWindowWpm(times, t.peakWindowMs);
+  const peakWpm =
+    maxKeysInWindow(times, t.peakWindowMs) / CHARS_PER_WORD / (t.peakWindowMs / 60_000);
   const fastGapShare = shareWhere(gaps, (gap) => gap < t.fastGapMs);
   const checkCoverage =
     options.expectFullDuration && options.durationMs >= t.minCoverageDurationMs;
@@ -247,6 +270,10 @@ export function assessTracePlausibility(
       verdict = level;
     }
   };
+
+  if (isBurst) {
+    flag("REVIEW", burstText);
+  }
 
   const peakText = `Peak speed ${peakWpm.toFixed(0)} WPM over ${t.peakWindowMs / 1000}s`;
   if (peakWpm > t.peakInvalidWpm) {
@@ -271,7 +298,8 @@ export function assessTracePlausibility(
     }
   }
 
-  if (gapCv !== null && gapCv < t.gapCvReviewBelow) {
+  const isUniform = gapCv !== null && gapCv < t.gapCvReviewBelow;
+  if (gapCv !== null && isUniform) {
     flag("REVIEW", `Gaps between keystrokes vary too little (CV ${gapCv.toFixed(2)})`);
   }
 
@@ -280,11 +308,13 @@ export function assessTracePlausibility(
     reasons,
     metrics: {
       keystrokes: times.length,
+      burstKeys,
       peakWindowWpm: peakWpm,
       fastGapShare,
       coverage,
       gapCv,
     },
+    requiresReview: isBurst || peakWpm > t.peakReviewWpm || isUniform,
     insufficientData: false,
   };
 }

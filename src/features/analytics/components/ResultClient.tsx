@@ -159,6 +159,11 @@ export function ResultClient({
                 <ShieldCheck className="h-4 w-4" /> Verified
               </span>
             )}
+            {result.integrityStatus === "REVIEW" && (
+              <span className="rounded-full border border-amber-500/20 bg-amber-500/10 px-4 py-1.5 text-amber-500">
+                Under review
+              </span>
+            )}
           </div>
         </div>
 

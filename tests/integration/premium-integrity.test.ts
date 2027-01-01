@@ -96,7 +96,8 @@ describe("Premium Integrity & B2B Scenarios", () => {
 
     const dbResult = await db.testResult.findUnique({ where: { id: result.resultId } });
     expect(dbResult?.correctChars).toBe(1); // Real correct chars
-    expect(dbResult?.integrityStatus).toBe("VERIFIED");
+    // 100 key presses a second is also a burst, so it is held for review.
+    expect(dbResult?.integrityStatus).toBe("REVIEW");
   });
 
   it("prevents time compression in TIMED mode (Early Submission)", async () => {
