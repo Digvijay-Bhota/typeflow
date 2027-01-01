@@ -5,15 +5,29 @@
  * - Mode (timed / words)
  * - Duration (15s / 30s / 1m / 2m / 3m / 5m)
  * - Word count (10 / 25 / 50 / 100 / 200)
- * - Language (English / Code)
+ * - Language (English / Hindi / Code) and code language, when the caller
+ *   offers them
  */
 "use client";
 
 import type { FC } from "react";
 import { cn } from "@/lib/utils";
-import { TEST_DURATIONS, WORD_COUNTS } from "@/lib/constants";
+import { CODE_LANGUAGES, TEST_DURATIONS, WORD_COUNTS } from "@/lib/constants";
+import { languageLabel } from "@/features/dashboard/lib/display";
 import { Timer, Type } from "lucide-react";
-import type { TypingMode, TestDuration, WordCount } from "@/lib/constants";
+import type {
+  CodeLanguage,
+  Language,
+  TypingMode,
+  TestDuration,
+  WordCount,
+} from "@/lib/constants";
+
+const LANGUAGE_OPTIONS: { value: Language; label: string }[] = [
+  { value: "english", label: "English" },
+  { value: "hindi", label: "हिन्दी" },
+  { value: "code", label: "Code" },
+];
 
 interface TestConfigProps {
   mode: TypingMode;
@@ -22,7 +36,13 @@ interface TestConfigProps {
   onModeChange: (mode: TypingMode) => void;
   onDurationChange: (duration: TestDuration) => void;
   onWordCountChange: (count: WordCount) => void;
+  language?: Language;
+  codeLanguage?: CodeLanguage;
+  /** Omit to fix the language, as on a page about one language. */
+  onLanguageChange?: ((language: Language) => void) | undefined;
+  onCodeLanguageChange?: ((codeLanguage: CodeLanguage) => void) | undefined;
   disabled?: boolean;
+  wordsModeAvailable?: boolean;
   className?: string;
 }
 
@@ -61,6 +81,11 @@ export const TestConfig: FC<TestConfigProps> = ({
   onModeChange,
   onDurationChange,
   onWordCountChange,
+  language = "english",
+  codeLanguage = "javascript",
+  onLanguageChange,
+  onCodeLanguageChange,
+  wordsModeAvailable = true,
   disabled,
 }) => {
   const isTimed = mode === "timed";
@@ -80,6 +105,36 @@ export const TestConfig: FC<TestConfigProps> = ({
       role="toolbar"
       aria-label="Test configuration"
     >
+      {onLanguageChange &&
+        LANGUAGE_OPTIONS.map((option) => (
+          <ConfigButton
+            key={option.value}
+            active={language === option.value}
+            onClick={() => onLanguageChange(option.value)}
+            disabled={disabled}
+          >
+            {option.label}
+          </ConfigButton>
+        ))}
+
+      {onCodeLanguageChange && language === "code" && (
+        <select
+          aria-label="Code language"
+          value={codeLanguage}
+          onChange={(e) => onCodeLanguageChange(e.target.value as CodeLanguage)}
+          disabled={disabled}
+          className="bg-background border-border text-foreground focus-visible:ring-accent rounded-lg border px-2 py-1.5 text-sm font-medium focus:outline-none focus-visible:ring-2"
+        >
+          {CODE_LANGUAGES.map((name) => (
+            <option key={name} value={name}>
+              {languageLabel("code", name)}
+            </option>
+          ))}
+        </select>
+      )}
+
+      {(onLanguageChange || (onCodeLanguageChange && language === "code")) && <Divider />}
+
       {/* Mode selection */}
       <ConfigButton
         active={isTimed}
@@ -88,13 +143,15 @@ export const TestConfig: FC<TestConfigProps> = ({
       >
         <Timer className="h-4 w-4" /> Timed
       </ConfigButton>
-      <ConfigButton
-        active={isWords}
-        onClick={() => onModeChange("words")}
-        disabled={disabled}
-      >
-        <Type className="h-4 w-4" /> Words
-      </ConfigButton>
+      {wordsModeAvailable && (
+        <ConfigButton
+          active={isWords}
+          onClick={() => onModeChange("words")}
+          disabled={disabled}
+        >
+          <Type className="h-4 w-4" /> Words
+        </ConfigButton>
+      )}
 
       <Divider />
 

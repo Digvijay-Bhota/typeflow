@@ -19,6 +19,13 @@ const CODE_LANGUAGE_LABELS: Record<string, string> = {
   java: "Java",
   cpp: "C++",
   sql: "SQL",
+  c: "C",
+  csharp: "C#",
+  go: "Go",
+  rust: "Rust",
+  php: "PHP",
+  html: "HTML",
+  css: "CSS",
 };
 
 function titleCase(value: string): string {

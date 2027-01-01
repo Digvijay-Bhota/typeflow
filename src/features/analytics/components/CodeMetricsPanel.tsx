@@ -51,12 +51,16 @@ export const CodeMetricsPanel: FC<CodeMetricsPanelProps> = ({ result }) => {
           errors={metrics.symbolErrors}
           accuracy={metrics.symbolAccuracy}
         />
-        <MetricItem
-          label="Indentation"
-          total={metrics.totalIndentation}
-          errors={metrics.indentationErrors}
-          accuracy={metrics.indentationAccuracy}
-        />
+        {/* Indentation is filled in for the typist, so newer results have
+            none to report. */}
+        {metrics.totalIndentation > 0 && (
+          <MetricItem
+            label="Indentation"
+            total={metrics.totalIndentation}
+            errors={metrics.indentationErrors}
+            accuracy={metrics.indentationAccuracy}
+          />
+        )}
         <MetricItem
           label="Whitespace"
           total={metrics.totalWhitespace}

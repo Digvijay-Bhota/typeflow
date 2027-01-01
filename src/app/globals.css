@@ -48,6 +48,8 @@
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono:
     var(--font-jetbrains-mono), "Fira Code", "Cascadia Code", ui-monospace, monospace;
+  --font-devanagari:
+    var(--font-noto-devanagari), "Noto Sans Devanagari", "Nirmala UI", sans-serif;
 
   /* Type: Tailwind's default scale plus two headline steps. */
   --text-display: 3rem;

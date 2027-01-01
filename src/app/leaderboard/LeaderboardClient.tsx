@@ -58,7 +58,6 @@ export function LeaderboardClient() {
           >
             <option value="timed">Timed Test</option>
             <option value="words">Word Count</option>
-            <option value="code">Code Typing</option>
           </select>
 
           <select
@@ -68,7 +67,7 @@ export function LeaderboardClient() {
           >
             <option value="english">English</option>
             <option value="hindi">Hindi</option>
-            {mode === "code" && <option value="code">Code (Various)</option>}
+            <option value="code">Code</option>
           </select>
         </div>
       </div>

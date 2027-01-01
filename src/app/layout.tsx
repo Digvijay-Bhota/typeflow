@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Inter, JetBrains_Mono, Noto_Sans_Devanagari } from "next/font/google";
+import { headers } from "next/headers";
 import "./globals.css";
 
 // Exposed as --font-inter / --font-jetbrains-mono; globals.css builds the
@@ -14,6 +15,13 @@ const fontMono = JetBrains_Mono({
   subsets: ["latin"],
   variable: "--font-jetbrains-mono",
   display: "swap",
+});
+// Only fetched by the browser where Devanagari text appears.
+const fontDevanagari = Noto_Sans_Devanagari({
+  subsets: ["devanagari"],
+  variable: "--font-noto-devanagari",
+  display: "swap",
+  preload: false,
 });
 
 import { constructMetadata } from "@/lib/seo";
@@ -47,11 +55,13 @@ import { getAuthenticatedUser } from "@/server/services/auth.service";
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const user = await getAuthenticatedUser();
+  // The theme script runs inline, so it needs this request's CSP nonce.
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
 
   return (
     <html
       lang="en"
-      className={`${fontSans.variable} ${fontMono.variable}`}
+      className={`${fontSans.variable} ${fontMono.variable} ${fontDevanagari.variable}`}
       suppressHydrationWarning
     >
       <body className="bg-background text-foreground selection:bg-accent/30 selection:text-accent-foreground min-h-screen antialiased">
@@ -60,6 +70,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           defaultTheme="system"
           enableSystem
           disableTransitionOnChange
+          {...(nonce ? { nonce } : {})}
         >
           <ExperienceProvider>
             <SkipLink />

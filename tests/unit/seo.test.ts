@@ -53,8 +53,14 @@ describe("SEO Foundation Tests", () => {
         description: "My Description",
         path: "/path",
       });
+      // The parent's template adds the site name; naming it here printed it twice.
       expect(meta.title).toEqual({
-        default: "My SEO Title - TypeFlow",
+        default: "My SEO Title",
+        template: "%s - TypeFlow",
+      });
+      const home = constructMetadata({ title: "Home", description: "d", path: "/" });
+      expect(home.title).toEqual({
+        default: "Home - TypeFlow",
         template: "%s - TypeFlow",
       });
       expect(meta.openGraph?.title).toBe("My SEO Title");

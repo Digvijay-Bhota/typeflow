@@ -19,8 +19,11 @@ export function constructMetadata({
   const canonicalUrl = `${DEFAULT_URL}${path}`;
 
   return {
+    // `default` gets the parent's template applied, so only the home page (the
+    // root layout, which has no parent) names the site in it. Anywhere else
+    // that printed the site name twice.
     title: {
-      default: `${title} - ${SITE_NAME}`,
+      default: path === "/" ? `${title} - ${SITE_NAME}` : title,
       template: `%s - ${SITE_NAME}`,
     },
     description,

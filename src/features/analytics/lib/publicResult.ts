@@ -3,7 +3,7 @@ import { deriveTraceDiagnostics } from "@/features/typing/lib/traceAnalysis";
 
 /** Interval WPM from the stored trace, when the result was reconstructed from it. */
 function traceIntervalWpms(result: any): number[] | null {
-  const passage = result.session?.passage?.content;
+  const passage = result.session?.promptText ?? result.session?.passage?.content;
   const events = result.eventTrace?.events;
   if (
     result.scoringSource !== "SERVER_RECONSTRUCTED" ||

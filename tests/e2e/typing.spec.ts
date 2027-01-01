@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 
 test.describe("Typing Input", () => {
   test("leaves physical Ctrl+Alt shortcuts alone (AltGr simulation documented)", async ({
@@ -57,5 +57,44 @@ test.describe("Typing Input", () => {
     // The first character should NO LONGER be active, meaning the engine processed the keystroke
     // rather than dropping it as a shortcut.
     await expect(firstChar).not.toHaveClass(/bg-surface-elevated\/50/);
+  });
+});
+
+test.describe("Typing languages", () => {
+  const characters = '[data-testid="typing-viewport"] span.relative.inline';
+
+  /** Types the first `count` characters shown, pressing Enter at line ends. */
+  async function typeShown(page: Page, count: number) {
+    const shown = await page.locator(characters).allTextContents();
+    await page.getByRole("textbox").focus();
+    for (const char of shown.slice(0, count)) {
+      if (char.startsWith("↵")) await page.keyboard.press("Enter");
+      else await page.keyboard.type(char);
+    }
+  }
+
+  test("takes Devanagari input in a Hindi test", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "हिन्दी" }).click();
+    await expect(page.locator('[role="textbox"][lang="hi"]')).toBeVisible();
+
+    await typeShown(page, 20);
+
+    await expect(page.locator(characters).nth(19)).toHaveClass(/text-emerald-500/);
+    await expect(page.locator(`${characters}.text-danger`)).toHaveCount(0);
+  });
+
+  test("does not ask for indentation to be typed in a code test", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Code", exact: true }).click();
+    await page.getByLabel("Code language").selectOption("go");
+    // Every Go snippet has several lines, some of them indented.
+    await expect(
+      page.locator(characters).filter({ hasText: "↵" }).first()
+    ).toBeAttached();
+
+    await typeShown(page, 60);
+
+    await expect(page.locator(`${characters}.text-danger`)).toHaveCount(0);
   });
 });

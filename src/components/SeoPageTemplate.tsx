@@ -77,7 +77,11 @@ export function SeoPageTemplate({
             duration={testConfig.duration}
             wordCount={testConfig.wordCount}
             trustTier={testConfig.trustTier}
-            hideConfig={true}
+            // A certificate test has one fixed setting.
+            hideConfig={testConfig.trustTier === "CERTIFICATE"}
+            codeLanguagePicker={
+              testConfig.language === "code" && !testConfig.codeLanguage
+            }
           />
         </div>
       </section>
