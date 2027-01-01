@@ -98,6 +98,9 @@ const clientSchema = z.object({
   NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(1),
   NEXT_PUBLIC_APP_URL: z.string().url().default("http://localhost:3000"),
   NEXT_PUBLIC_RAZORPAY_KEY_ID: z.string().min(1),
+  // Guest-only public demo. Listed here for the record; src/lib/demo.ts reads it directly
+  // so that pages do not depend on the other client variables. Only "true" turns it on.
+  NEXT_PUBLIC_DEMO_MODE: z.string().optional(),
 });
 
 // ─── Parse & validate ─────────────────────────────────────────────────────────
@@ -202,6 +205,7 @@ export function getClientEnv(): z.infer<typeof clientSchema> {
         NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env["NEXT_PUBLIC_SUPABASE_ANON_KEY"],
         NEXT_PUBLIC_APP_URL: process.env["NEXT_PUBLIC_APP_URL"],
         NEXT_PUBLIC_RAZORPAY_KEY_ID: process.env["NEXT_PUBLIC_RAZORPAY_KEY_ID"],
+        NEXT_PUBLIC_DEMO_MODE: process.env["NEXT_PUBLIC_DEMO_MODE"],
       },
       "client"
     );

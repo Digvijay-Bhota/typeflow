@@ -2,6 +2,8 @@ import React from "react";
 import { signup } from "../actions";
 import Link from "next/link";
 import { ClaimClient } from "@/features/auth/components/ClaimClient";
+import { AccountsClosed } from "@/features/auth/components/AccountsClosed";
+import { isDemoMode } from "@/lib/demo";
 
 export default async function SignupPage({
   searchParams,
@@ -14,6 +16,7 @@ export default async function SignupPage({
   }>;
 }) {
   const params = await searchParams;
+  if (isDemoMode()) return <AccountsClosed />;
 
   return (
     <div className="animate-fade-in flex min-h-[60vh] flex-col items-center justify-center px-4">
