@@ -7,6 +7,9 @@ import { useTypingEngine } from "../hooks/useTypingEngine";
 import { TypingArea } from "./TypingArea";
 import { TypingStats } from "./TypingStats";
 import { TestConfig } from "./TestConfig";
+import { SoundPicker } from "./SoundPicker";
+import { useSoundPreference } from "../hooks/useSoundPreference";
+import { useSound } from "@/hooks/useSound";
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui";
 import type { TypingEngineState, SessionInitResponse } from "@/types/typing";
@@ -212,6 +215,25 @@ export function TypingTest({
     [state.status, session, handleKey]
   );
 
+  // ── Sound ─────────────────────────────────────────────────────────────────
+  const sound = useSoundPreference();
+  const { play, unlock } = useSound(sound.pack);
+  const previousIndex = useRef(0);
+
+  useEffect(() => {
+    const before = previousIndex.current;
+    const index = state.currentIndex;
+    previousIndex.current = index;
+    // A new passage resets the caret to 0; that is not a keystroke.
+    if (index === before || state.status === "idle") return;
+    const typed = index > before ? state.errorMap[index - 1] : undefined;
+    play(typed && !typed.corrected ? "error" : "keypress");
+  }, [state.currentIndex, state.status, state.errorMap, play]);
+
+  useEffect(() => {
+    if (state.status === "completed") play("complete");
+  }, [state.status, play]);
+
   const isActive = state.status === "active";
   const isCompleted = state.status === "completed";
 
@@ -226,7 +248,11 @@ export function TypingTest({
   );
 
   return (
-    <div className={cn("w-full space-y-6", className)}>
+    <div
+      className={cn("w-full space-y-6", className)}
+      onKeyDownCapture={unlock}
+      onPointerDownCapture={unlock}
+    >
       {!isActive && !isCompleted && !hideConfig && (
         <div className="animate-fade-in flex justify-center">
           <TestConfig
@@ -391,6 +417,17 @@ export function TypingTest({
           >
             <kbd>Esc</kbd> restarts
           </span>
+          <SoundPicker
+            value={sound.pack}
+            isLocked={sound.isLocked}
+            onOpen={sound.checkPlan}
+            dark={isCode}
+            onChange={(next) => {
+              sound.choose(next);
+              // A few keys, so the pack is heard as it is picked.
+              [0, 0.11, 0.24].forEach((delay) => play("keypress", next, delay));
+            }}
+          />
         </div>
       )}
     </div>
