@@ -94,7 +94,9 @@ describe.each(LEGAL_PAGES.map((p) => [p.href, p] as const))("%s", (href, page) =
     render(h(LegalPage, { href }));
 
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
-    expect(screen.getByText(/^Last updated: 1 January 2027$/)).toBeTruthy();
+    // The Privacy Policy changed again when visitor analytics was added.
+    const updated = href === "/privacy" ? "2 January 2027" : "1 January 2027";
+    expect(screen.getByText(`Last updated: ${updated}`)).toBeTruthy();
 
     const related = screen.getByRole("navigation", { name: "Related policies" });
     const links = within(related)
