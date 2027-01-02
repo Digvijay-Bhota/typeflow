@@ -1,3 +1,5 @@
+import { addedHindi } from "./addedPassages";
+
 /**
  * Hindi passages (Devanagari, original content).
  *
@@ -27,7 +29,7 @@ const passages = [
   "नौकरी के साक्षात्कार की तैयारी केवल सवाल रटने से पूरी नहीं होती। अपने काम के बारे में साफ और छोटे वाक्यों में बताने का अभ्यास करें। जिस बात का उत्तर न पता हो, उसे ईमानदारी से स्वीकार करें और बताएं कि आप उसे कैसे सीखेंगे। आत्मविश्वास तैयारी से ही आता है।",
 ] as const;
 
-export const hindiPassages = passages.map((content, i) => ({
+export const hindiPassages = [...passages, ...addedHindi].map((content, i) => ({
   id: `hi-${String(i + 1).padStart(3, "0")}`,
   content,
   category: "general",

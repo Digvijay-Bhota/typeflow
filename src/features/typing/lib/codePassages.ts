@@ -8,11 +8,12 @@
  * prisma/seed.ts seeds these into new databases and migration 20270101000100
  * inserts them into existing ones; a test keeps the two identical.
  */
-import type { CodeLanguage } from "@/lib/constants";
+import { CODE_LANGUAGES, type CodeLanguage } from "@/lib/constants";
+import { addedCode } from "./addedPassages";
 
 const snippet = (...lines: string[]) => lines.join("\n");
 
-export const codeSnippets: Record<CodeLanguage, readonly string[]> = {
+const firstSnippets: Record<CodeLanguage, readonly string[]> = {
   javascript: [
     snippet(
       "function calculateWpm(correctChars, elapsedMs) {",
@@ -674,3 +675,7 @@ export const codeSnippets: Record<CodeLanguage, readonly string[]> = {
     ),
   ],
 };
+
+export const codeSnippets = Object.fromEntries(
+  CODE_LANGUAGES.map((name) => [name, [...firstSnippets[name], ...addedCode[name]]])
+) as unknown as Record<CodeLanguage, readonly string[]>;

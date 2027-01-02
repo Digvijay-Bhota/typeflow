@@ -5,8 +5,10 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { addedCode, addedEnglish, addedHindi } from "@/features/typing/lib/addedPassages";
 import { codeSnippets } from "@/features/typing/lib/codePassages";
 import { hindiPassages } from "@/features/typing/lib/hindiPassages";
+import { englishPassages } from "@/features/typing/lib/passages";
 import {
   composeText,
   splitIndentation,
@@ -118,15 +120,20 @@ describe("migration 20270101000100_hindi_and_code_passages", () => {
   const quote = (text: string) => `'${text.replace(/'/g, "''")}'`;
 
   it("inserts exactly the Hindi passages and code snippets", () => {
-    const hindiRows = hindiPassages.map(
-      (p) =>
-        `    (${quote(p.content)}, ${p.content.split(" ").length}, ${p.content.length})`
-    );
+    // The first 12 passages and 5 snippets per language; later ones are below.
+    const hindiRows = hindiPassages
+      .slice(0, 12)
+      .map(
+        (p) =>
+          `    (${quote(p.content)}, ${p.content.split(" ").length}, ${p.content.length})`
+      );
     const codeRows = CODE_LANGUAGES.flatMap((name) =>
-      codeSnippets[name].map(
-        (code) =>
-          `    (${quote(code)}, '${name.toUpperCase()}', ${code.split(/\s+/).length}, ${code.length})`
-      )
+      codeSnippets[name]
+        .slice(0, 5)
+        .map(
+          (code) =>
+            `    (${quote(code)}, '${name.toUpperCase()}', ${code.split(/\s+/).length}, ${code.length})`
+        )
     );
     expect(sql).toContain(`FROM (VALUES\n${hindiRows.join(",\n")}\n) AS v(`);
     expect(sql).toContain(`FROM (VALUES\n${codeRows.join(",\n")}\n) AS v(`);
@@ -136,5 +143,50 @@ describe("migration 20270101000100_hindi_and_code_passages", () => {
     const statements = sql.replace(/^ {4}\(.*$/gm, "");
     expect(statements).not.toMatch(/\b(DELETE|UPDATE|DROP|TRUNCATE)\b/);
     expect(sql.match(/WHERE NOT EXISTS/g)).toHaveLength(2);
+  });
+});
+
+describe("migration 20270102000000_more_passages", () => {
+  const sql = readFileSync(
+    resolve(
+      __dirname,
+      "../../prisma/migrations/20270102000000_more_passages/migration.sql"
+    ),
+    "utf8"
+  );
+  const quote = (text: string) => `'${text.replace(/'/g, "''")}'`;
+
+  it("inserts exactly the added text", () => {
+    const english = addedEnglish.map(
+      (p) =>
+        `    (${quote(p.content)}, ${quote(p.category)}, '${p.difficulty.toUpperCase()}', ${countWords(p.content)}, ${p.content.length})`
+    );
+    const hindi = addedHindi.map(
+      (text) => `    (${quote(text)}, ${text.split(" ").length}, ${text.length})`
+    );
+    const code = CODE_LANGUAGES.flatMap((name) =>
+      addedCode[name].map(
+        (text) =>
+          `    (${quote(text)}, '${name.toUpperCase()}', ${text.split(/\s+/).length}, ${text.length})`
+      )
+    );
+    for (const rows of [english, hindi, code]) {
+      expect(sql).toContain(`FROM (VALUES\n${rows.join(",\n")}\n) AS v(`);
+    }
+  });
+
+  it("only adds rows that are missing", () => {
+    expect(sql).not.toMatch(/^(DELETE|UPDATE|DROP|TRUNCATE)\b/m);
+    expect(sql.match(/WHERE NOT EXISTS/g)).toHaveLength(3);
+  });
+
+  it("repeats nothing", () => {
+    for (const list of [
+      englishPassages.map((p) => p.content),
+      hindiPassages.map((p) => p.content),
+      Object.values(codeSnippets).flat(),
+    ]) {
+      expect(new Set(list).size).toBe(list.length);
+    }
   });
 });
