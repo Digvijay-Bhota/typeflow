@@ -5,6 +5,8 @@ import { isDemoMode } from "@/lib/demo";
 import { canUseSoundPack, isSoundPackId, type SoundPackId } from "../lib/soundPacks";
 
 const STORAGE_KEY = "tf_sound_pack";
+const VOLUME_KEY = "tf_sound_volume";
+const DEFAULT_VOLUME = 0.5;
 
 /**
  * The typist's sound pack, remembered in this browser. Sound is off until
@@ -15,6 +17,7 @@ export function useSoundPreference() {
   const demo = isDemoMode();
   const [chosen, setChosen] = useState<SoundPackId>("off");
   const [isPro, setIsPro] = useState(false);
+  const [volume, setVolume] = useState(DEFAULT_VOLUME);
 
   const checkPlan = useCallback(() => {
     if (demo || isPro) return;
@@ -26,6 +29,8 @@ export function useSoundPreference() {
 
   useEffect(() => {
     try {
+      const level = Number.parseFloat(localStorage.getItem(VOLUME_KEY) ?? "");
+      if (level >= 0 && level <= 1) setVolume(level);
       const stored = localStorage.getItem(STORAGE_KEY);
       if (!isSoundPackId(stored)) return;
       setChosen(stored);
@@ -46,6 +51,15 @@ export function useSoundPreference() {
     }
   }, []);
 
+  const changeVolume = useCallback((next: number) => {
+    setVolume(next);
+    try {
+      localStorage.setItem(VOLUME_KEY, String(next));
+    } catch {
+      // Not remembered, but still applies to this visit.
+    }
+  }, []);
+
   const isLocked = useCallback(
     (id: SoundPackId) => !canUseSoundPack(id, { demo, isPro }),
     [demo, isPro]
@@ -55,6 +69,8 @@ export function useSoundPreference() {
     // A Pro pack left over from a lapsed plan falls back to the free one.
     pack: isLocked(chosen) ? ("soft" as const) : chosen,
     choose,
+    volume,
+    changeVolume,
     isLocked,
     checkPlan,
   };

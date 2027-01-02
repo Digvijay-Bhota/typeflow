@@ -217,8 +217,9 @@ export function TypingTest({
 
   // ── Sound ─────────────────────────────────────────────────────────────────
   const sound = useSoundPreference();
-  const { play, unlock } = useSound(sound.pack);
+  const { play, unlock } = useSound(sound.pack, sound.volume);
   const previousIndex = useRef(0);
+  const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const before = previousIndex.current;
@@ -226,9 +227,18 @@ export function TypingTest({
     previousIndex.current = index;
     // A new passage resets the caret to 0; that is not a keystroke.
     if (index === before || state.status === "idle") return;
-    const typed = index > before ? state.errorMap[index - 1] : undefined;
-    play(typed && !typed.corrected ? "error" : "keypress");
-  }, [state.currentIndex, state.status, state.errorMap, play]);
+    if (index < before) {
+      play("keypress", { key: "backspace" });
+      return;
+    }
+    const typed = state.errorMap[index - 1];
+    if (typed && !typed.corrected) {
+      play("error");
+      return;
+    }
+    const char = chars[index - 1];
+    play("keypress", { key: char === " " || char === "\n" ? "space" : "letter" });
+  }, [state.currentIndex, state.status, state.errorMap, chars, play]);
 
   useEffect(() => {
     if (state.status === "completed") play("complete");
@@ -249,6 +259,7 @@ export function TypingTest({
 
   return (
     <div
+      ref={rootRef}
       className={cn("w-full space-y-6", className)}
       onKeyDownCapture={unlock}
       onPointerDownCapture={unlock}
@@ -419,13 +430,23 @@ export function TypingTest({
           </span>
           <SoundPicker
             value={sound.pack}
+            volume={sound.volume}
             isLocked={sound.isLocked}
             onOpen={sound.checkPlan}
+            // Back to the text, so typing can start straight away.
+            onClose={() =>
+              rootRef.current?.querySelector<HTMLElement>('[role="textbox"]')?.focus()
+            }
+            onVolumeChange={sound.changeVolume}
+            onTry={() => play("keypress")}
             dark={isCode}
             onChange={(next) => {
               sound.choose(next);
-              // A few keys, so the pack is heard as it is picked.
-              [0, 0.11, 0.24].forEach((delay) => play("keypress", next, delay));
+              // A short run of keys and a space, so the pack is heard at once.
+              [0, 0.11, 0.22].forEach((delaySeconds) =>
+                play("keypress", { as: next, delaySeconds })
+              );
+              play("keypress", { as: next, key: "space", delaySeconds: 0.36 });
             }}
           />
         </div>
