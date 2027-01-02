@@ -5,6 +5,7 @@ import { Button, ButtonLink, Container } from "@/components/ui";
 import { MobileNav } from "./MobileNav";
 import { PrimaryNav } from "./PrimaryNav";
 import { ThemeToggle } from "./ThemeToggle";
+import { PalettePicker } from "@/features/appearance/components/PalettePicker";
 import { isDemoMode } from "@/lib/demo";
 
 /**
@@ -40,6 +41,7 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
         </div>
 
         <div className="flex items-center gap-2">
+          <PalettePicker />
           <ThemeToggle />
           <div className="hidden items-center gap-2 lg:flex">
             {signedIn ? (

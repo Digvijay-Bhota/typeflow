@@ -5,7 +5,7 @@ export function DemoBanner() {
   return (
     <div
       role="status"
-      className="border-border bg-accent-soft text-accent border-b px-4 py-2 text-center text-sm"
+      className="border-border bg-accent-soft text-accent border-b px-4 py-2 text-center text-sm print:hidden"
     >
       {DEMO_BANNER_TEXT}
     </div>

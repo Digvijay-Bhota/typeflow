@@ -182,6 +182,177 @@
     --accent-soft: oklch(24% 0.05 300);
   }
 
+  /* --- Colour themes chosen by the typist (features/appearance) --- */
+  /* They outrank the area themes above, so the whole site follows the choice. */
+
+  html[data-palette="ocean"],
+  html[data-palette="ocean"] :is(.theme-code, .theme-certificate, .theme-pro) {
+    --accent: oklch(48% 0.15 250);
+    --accent-soft: oklch(95% 0.035 250);
+    --ring: var(--accent);
+    --background: oklch(97.5% 0.01 250);
+    --surface: oklch(99.4% 0.004 250);
+    --surface-elevated: oklch(99.4% 0.004 250);
+    --surface-muted: oklch(95% 0.016 250);
+    --border: oklch(89% 0.022 250);
+  }
+
+  html.dark[data-palette="ocean"],
+  html.dark[data-palette="ocean"] :is(.theme-code, .theme-certificate, .theme-pro) {
+    --accent: oklch(76% 0.15 250);
+    --accent-soft: oklch(25% 0.05 250);
+    --ring: var(--accent);
+    --background: oklch(14.5% 0.02 250);
+    --surface: oklch(18.5% 0.025 250);
+    --surface-elevated: oklch(22.5% 0.03 250);
+    --surface-muted: oklch(20.5% 0.025 250);
+    --border: oklch(28% 0.035 250);
+  }
+
+  html[data-palette="violet"],
+  html[data-palette="violet"] :is(.theme-code, .theme-certificate, .theme-pro) {
+    --accent: oklch(48% 0.17 300);
+    --accent-soft: oklch(95% 0.035 300);
+    --ring: var(--accent);
+    --background: oklch(97.5% 0.01 300);
+    --surface: oklch(99.4% 0.004 300);
+    --surface-elevated: oklch(99.4% 0.004 300);
+    --surface-muted: oklch(95% 0.016 300);
+    --border: oklch(89% 0.022 300);
+  }
+
+  html.dark[data-palette="violet"],
+  html.dark[data-palette="violet"] :is(.theme-code, .theme-certificate, .theme-pro) {
+    --accent: oklch(76% 0.17 300);
+    --accent-soft: oklch(25% 0.05 300);
+    --ring: var(--accent);
+    --background: oklch(14.5% 0.02 300);
+    --surface: oklch(18.5% 0.025 300);
+    --surface-elevated: oklch(22.5% 0.03 300);
+    --surface-muted: oklch(20.5% 0.025 300);
+    --border: oklch(28% 0.035 300);
+  }
+
+  html[data-palette="sakura"],
+  html[data-palette="sakura"] :is(.theme-code, .theme-certificate, .theme-pro) {
+    --accent: oklch(48% 0.16 350);
+    --accent-soft: oklch(95% 0.035 350);
+    --ring: var(--accent);
+    --background: oklch(97.5% 0.01 350);
+    --surface: oklch(99.4% 0.004 350);
+    --surface-elevated: oklch(99.4% 0.004 350);
+    --surface-muted: oklch(95% 0.016 350);
+    --border: oklch(89% 0.022 350);
+  }
+
+  html.dark[data-palette="sakura"],
+  html.dark[data-palette="sakura"] :is(.theme-code, .theme-certificate, .theme-pro) {
+    --accent: oklch(76% 0.16 350);
+    --accent-soft: oklch(25% 0.05 350);
+    --ring: var(--accent);
+    --background: oklch(14.5% 0.02 350);
+    --surface: oklch(18.5% 0.025 350);
+    --surface-elevated: oklch(22.5% 0.03 350);
+    --surface-muted: oklch(20.5% 0.025 350);
+    --border: oklch(28% 0.035 350);
+  }
+
+  html[data-palette="sunset"],
+  html[data-palette="sunset"] :is(.theme-code, .theme-certificate, .theme-pro) {
+    --accent: oklch(48% 0.15 45);
+    --accent-soft: oklch(95% 0.035 45);
+    --ring: var(--accent);
+    --background: oklch(97.5% 0.01 45);
+    --surface: oklch(99.4% 0.004 45);
+    --surface-elevated: oklch(99.4% 0.004 45);
+    --surface-muted: oklch(95% 0.016 45);
+    --border: oklch(89% 0.022 45);
+  }
+
+  html.dark[data-palette="sunset"],
+  html.dark[data-palette="sunset"] :is(.theme-code, .theme-certificate, .theme-pro) {
+    --accent: oklch(76% 0.15 45);
+    --accent-soft: oklch(25% 0.05 45);
+    --ring: var(--accent);
+    --background: oklch(14.5% 0.02 45);
+    --surface: oklch(18.5% 0.025 45);
+    --surface-elevated: oklch(22.5% 0.03 45);
+    --surface-muted: oklch(20.5% 0.025 45);
+    --border: oklch(28% 0.035 45);
+  }
+
+  html[data-palette="forest"],
+  html[data-palette="forest"] :is(.theme-code, .theme-certificate, .theme-pro) {
+    --accent: oklch(48% 0.13 145);
+    --accent-soft: oklch(95% 0.035 145);
+    --ring: var(--accent);
+    --background: oklch(97.5% 0.01 145);
+    --surface: oklch(99.4% 0.004 145);
+    --surface-elevated: oklch(99.4% 0.004 145);
+    --surface-muted: oklch(95% 0.016 145);
+    --border: oklch(89% 0.022 145);
+  }
+
+  html.dark[data-palette="forest"],
+  html.dark[data-palette="forest"] :is(.theme-code, .theme-certificate, .theme-pro) {
+    --accent: oklch(76% 0.13 145);
+    --accent-soft: oklch(25% 0.05 145);
+    --ring: var(--accent);
+    --background: oklch(14.5% 0.02 145);
+    --surface: oklch(18.5% 0.025 145);
+    --surface-elevated: oklch(22.5% 0.03 145);
+    --surface-muted: oklch(20.5% 0.025 145);
+    --border: oklch(28% 0.035 145);
+  }
+
+  html[data-palette="mocha"],
+  html[data-palette="mocha"] :is(.theme-code, .theme-certificate, .theme-pro) {
+    --accent: oklch(48% 0.07 65);
+    --accent-soft: oklch(95% 0.035 65);
+    --ring: var(--accent);
+    --background: oklch(97.5% 0.01 65);
+    --surface: oklch(99.4% 0.004 65);
+    --surface-elevated: oklch(99.4% 0.004 65);
+    --surface-muted: oklch(95% 0.016 65);
+    --border: oklch(89% 0.022 65);
+  }
+
+  html.dark[data-palette="mocha"],
+  html.dark[data-palette="mocha"] :is(.theme-code, .theme-certificate, .theme-pro) {
+    --accent: oklch(76% 0.07 65);
+    --accent-soft: oklch(25% 0.05 65);
+    --ring: var(--accent);
+    --background: oklch(14.5% 0.02 65);
+    --surface: oklch(18.5% 0.025 65);
+    --surface-elevated: oklch(22.5% 0.03 65);
+    --surface-muted: oklch(20.5% 0.025 65);
+    --border: oklch(28% 0.035 65);
+  }
+
+  html[data-palette="graphite"],
+  html[data-palette="graphite"] :is(.theme-code, .theme-certificate, .theme-pro) {
+    --accent: oklch(30% 0 0);
+    --accent-soft: oklch(93% 0 0);
+    --ring: var(--accent);
+    --background: oklch(97.5% 0 0);
+    --surface: oklch(99.4% 0 0);
+    --surface-elevated: oklch(99.4% 0 0);
+    --surface-muted: oklch(95% 0 0);
+    --border: oklch(89% 0 0);
+  }
+
+  html.dark[data-palette="graphite"],
+  html.dark[data-palette="graphite"] :is(.theme-code, .theme-certificate, .theme-pro) {
+    --accent: oklch(90% 0 0);
+    --accent-soft: oklch(27% 0 0);
+    --ring: var(--accent);
+    --background: oklch(14.5% 0 0);
+    --surface: oklch(18.5% 0 0);
+    --surface-elevated: oklch(22.5% 0 0);
+    --surface-muted: oklch(20.5% 0 0);
+    --border: oklch(28% 0 0);
+  }
+
   body {
     @apply bg-background text-foreground antialiased transition-colors duration-300;
   }
@@ -278,5 +449,35 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+/*
+ * Performance report: a sheet of white paper. Its accent is the chosen colour
+ * theme's hue, darkened so it reads on paper in light and dark mode alike.
+ */
+.report-paper {
+  --paper-accent: #0f6b75;
+  --paper-accent: oklch(from var(--accent) 0.48 c h);
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+@media print {
+  @page {
+    margin: 14mm;
+  }
+  /* Only the sheet goes on paper, not the site around it. */
+  /* Dark mode would otherwise leave a dark page around the sheet. */
+  html:has(.report-paper) {
+    color-scheme: light !important;
+  }
+  html:has(.report-paper),
+  body:has(.report-paper) {
+    background: white;
+    transition: none;
+  }
+  body:has(.report-paper) :is(header, footer, nav) {
+    display: none !important;
   }
 }

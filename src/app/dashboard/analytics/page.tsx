@@ -60,6 +60,11 @@ export default async function AnalyticsPage({
   const header = (
     <PageHeader
       title="Analytics"
+      actions={
+        <ButtonLink href="/dashboard/report" variant="secondary" size="sm">
+          Export report
+        </ButtonLink>
+      }
       description="How your speed and accuracy change over time, built from the tests you complete."
     />
   );

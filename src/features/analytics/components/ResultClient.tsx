@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import { isDemoMode } from "@/lib/demo";
 import {
   CERTIFICATE_MIN_ACCURACY,
   CERTIFICATE_MIN_DURATION,
@@ -29,6 +30,7 @@ import {
   AlertTriangle,
   Target,
   Award,
+  Download,
 } from "lucide-react";
 import {
   XAxis,
@@ -174,6 +176,15 @@ export function ResultClient({
           >
             <Share2 className="h-4 w-4" /> Share
           </button>
+          {/* Owners (who may need Pro), and everyone in the public demo. */}
+          {(isDemoMode() || result.id) && (
+            <Link
+              href={`/result/${result.shareId}/report`}
+              className="border-border hover:bg-surface-elevated flex items-center gap-2 rounded-xl border px-6 py-3 font-bold transition-colors"
+            >
+              <Download className="h-4 w-4" /> Download report
+            </Link>
+          )}
         </div>
       </div>
 

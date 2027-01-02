@@ -20,6 +20,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it, expect } from "vitest";
+import { DEFAULT_PALETTE, PALETTES } from "@/features/appearance/lib/palettes";
 
 const css = readFileSync(join(process.cwd(), "src/app/globals.css"), "utf8").replace(
   /\/\*[\s\S]*?\*\//g,
@@ -125,9 +126,58 @@ const TEXT = [
 ];
 const TINTED = ["--accent", "--success", "--warning", "--danger"];
 
+const palettes = PALETTES.map((p) => p.id).filter((id) => id !== DEFAULT_PALETTE);
+
+/** A colour theme's block: its selector list starts with the html[…] selector. */
+function paletteBlock(mode: "light" | "dark", id: string): Tokens {
+  const start = `html${mode === "dark" ? ".dark" : ""}[data-palette="${id}"],`;
+  for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (!m[1]!.trim().startsWith(start)) continue;
+    return Object.fromEntries(
+      [...m[2]!.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map((d) => [d[1]!, d[2]!.trim()])
+    );
+  }
+  throw new Error(`No ${mode} block for the ${id} theme`);
+}
+
 const themes = (["light", "dark"] as const).flatMap((mode) =>
   (["default", ...areas] as const).map((area) => ({ mode, area }))
 );
+
+describe.each(
+  (["light", "dark"] as const).flatMap((mode) => palettes.map((id) => ({ mode, id })))
+)("$mode theme, $id colour theme", ({ mode, id }) => {
+  // A colour theme outranks every area theme, so the default area covers them.
+  const t = { ...theme(mode, "default"), ...paletteBlock(mode, id) };
+  const c = (name: string) => color(t, name);
+
+  it("keeps every text colour readable on every surface", () => {
+    for (const fg of TEXT) {
+      for (const bg of BACKGROUNDS) {
+        expect(contrast(c(fg), c(bg)), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
+  it("keeps filled, soft and tinted controls readable", () => {
+    expect(contrast(c("--accent-foreground"), c("--accent"))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(c("--accent"), c("--accent-soft"))).toBeGreaterThanOrEqual(4.5);
+    for (const tone of TINTED) {
+      for (const bg of ["--background", "--surface"]) {
+        const tint = over(c(tone), 0.1, c(bg));
+        expect(contrast(c(tone), tint), `${tone} on ${bg}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
+  it("keeps control edges and the focus ring visible", () => {
+    for (const ui of ["--border-strong", "--ring"]) {
+      for (const bg of ["--background", "--surface", "--surface-elevated"]) {
+        expect(contrast(c(ui), c(bg)), `${ui} on ${bg}`).toBeGreaterThanOrEqual(3);
+      }
+    }
+  });
+});
 
 describe.each(themes)("$mode theme, $area area", ({ mode, area }) => {
   const t = theme(mode, area);

@@ -44,6 +44,7 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
+import { PALETTE_SCRIPT } from "@/features/appearance/lib/palettes";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { ExperienceProvider } from "@/components/providers/ExperienceProvider";
 import { SiteHeader } from "@/components/shell/SiteHeader";
@@ -65,6 +66,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       suppressHydrationWarning
     >
       <body className="bg-background text-foreground selection:bg-accent/30 selection:text-accent-foreground min-h-screen antialiased">
+        {/* First in the body: sets the chosen colour theme before paint. */}
+        <script
+          {...(nonce ? { nonce } : {})}
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{ __html: PALETTE_SCRIPT }}
+        />
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
