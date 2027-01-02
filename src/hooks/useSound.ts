@@ -6,15 +6,24 @@
 
 import { useCallback, useEffect, useRef } from "react";
 import {
+  keyVoicing,
   scheduleSound,
   type SoundEvent,
+  type SoundKey,
   type SoundPackId,
 } from "@/features/typing/lib/soundPacks";
 
-const VOLUME = 0.5;
+interface PlayOptions {
+  /** Another pack than the chosen one, for previews. */
+  as?: SoundPackId;
+  key?: SoundKey;
+  delaySeconds?: number;
+}
 
-export function useSound(pack: SoundPackId) {
+/** `volume` runs from 0 to 1. */
+export function useSound(pack: SoundPackId, volume: number) {
   const audioCtxRef = useRef<AudioContext | null>(null);
+  const keyCountRef = useRef(0);
 
   const getAudioCtx = useCallback((): AudioContext | null => {
     if (typeof window === "undefined") return null;
@@ -41,19 +50,25 @@ export function useSound(pack: SoundPackId) {
     []
   );
 
-  /** `as` plays another pack, for the preview while one is being chosen. */
   const play = useCallback(
-    (event: SoundEvent, as: SoundPackId = pack, delaySeconds = 0) => {
-      if (as === "off") return;
+    (
+      event: SoundEvent,
+      { as = pack, key = "letter", delaySeconds = 0 }: PlayOptions = {}
+    ) => {
+      if (as === "off" || volume <= 0) return;
       const ctx = getAudioCtx();
       if (!ctx) return;
+      const voicing =
+        event === "keypress"
+          ? keyVoicing(as, key, keyCountRef.current++)
+          : { pitch: 1, level: 1 };
       scheduleSound(ctx, as, event, {
         when: ctx.currentTime + delaySeconds,
-        volume: VOLUME,
-        pitch: event === "keypress" ? 0.96 + Math.random() * 0.08 : 1,
+        volume: volume * voicing.level,
+        pitch: voicing.pitch,
       });
     },
-    [pack, getAudioCtx]
+    [pack, volume, getAudioCtx]
   );
 
   /** Call from a key or pointer event: some browsers only start audio there. */
