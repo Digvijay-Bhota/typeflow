@@ -9,7 +9,7 @@
 // lists, **bold**, *italic* and --- only.
 export const PRIVACY_POLICY = `# TypeFlow Privacy Policy
 
-**Last updated: 1 January 2027**
+**Last updated: 2 January 2027**
 
 This Privacy Policy explains how **Digvijay Bhota, operator of TypeFlow** (“TypeFlow”, “we”, “us” or “our”) collects, uses, shares, retains and protects information when you use the TypeFlow website and services.
 
@@ -90,7 +90,9 @@ Where consent is required by applicable law, we will seek it and provide a way t
 
 TypeFlow uses necessary technologies to authenticate users, maintain sessions, protect requests, remember relevant application state and keep the Services secure. Your browser may also store information needed for a user-initiated workflow, such as continuing an account or certificate claim.
 
-Blocking or deleting necessary cookies or storage may prevent login or some features from working. If we add analytics, advertising or other optional tracking technologies, we will update this Policy and obtain consent where required by law.
+We use **Vercel Web Analytics** to count visits and see which pages are used. It sets no cookies. It recognises a visit by a hash made from the request, which is reset every day, and records details such as the page address, the referring site, approximate location, browser and device type. We remove query strings and fragments from page addresses before they are sent.
+
+Blocking or deleting necessary cookies or storage may prevent login or some features from working. If we add advertising or other optional tracking technologies, we will update this Policy and obtain consent where required by law.
 
 ## 5. When we share information
 

@@ -45,6 +45,7 @@ export const viewport: Viewport = {
 };
 
 import { PALETTE_SCRIPT } from "@/features/appearance/lib/palettes";
+import { SiteAnalytics } from "@/components/providers/SiteAnalytics";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { ExperienceProvider } from "@/components/providers/ExperienceProvider";
 import { SiteHeader } from "@/components/shell/SiteHeader";
@@ -95,6 +96,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <SiteFooter />
           </ExperienceProvider>
         </ThemeProvider>
+        <SiteAnalytics />
       </body>
     </html>
   );
