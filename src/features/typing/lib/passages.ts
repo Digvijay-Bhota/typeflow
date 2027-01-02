@@ -14,6 +14,8 @@
  */
 
 import type { Difficulty } from "@/lib/constants";
+import { addedEnglish } from "./addedPassages";
+import { countWords } from "./wordLimit";
 
 export interface Passage {
   id: string;
@@ -234,6 +236,14 @@ const certificatePassages: Passage[] = [
     wordCount: 699,
   },
 ];
+
+englishPassages.push(
+  ...addedEnglish.map((p, i) => ({
+    ...p,
+    id: `en-more-${String(i + 1).padStart(3, "0")}`,
+    wordCount: countWords(p.content),
+  }))
+);
 
 // ─── Passage selection ────────────────────────────────────────────────────────
 
