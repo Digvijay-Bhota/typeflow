@@ -54,6 +54,11 @@ export default async function HistoryPage({
   const header = (
     <PageHeader
       title="History"
+      actions={
+        <ButtonLink href="/dashboard/report" variant="secondary" size="sm">
+          Export report
+        </ButtonLink>
+      }
       description="Every test you've completed, newest first. Open one to see its full result."
     />
   );

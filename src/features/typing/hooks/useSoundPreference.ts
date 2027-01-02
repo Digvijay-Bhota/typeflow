@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { isDemoMode } from "@/lib/demo";
+import { useProPlan } from "@/features/subscription/hooks/useProPlan";
 import { canUseSoundPack, isSoundPackId, type SoundPackId } from "../lib/soundPacks";
 
 const STORAGE_KEY = "tf_sound_pack";
@@ -14,18 +14,9 @@ const DEFAULT_VOLUME = 0.5;
  * never touches sound makes no request.
  */
 export function useSoundPreference() {
-  const demo = isDemoMode();
+  const { demo, isPro, checkPlan } = useProPlan();
   const [chosen, setChosen] = useState<SoundPackId>("off");
-  const [isPro, setIsPro] = useState(false);
   const [volume, setVolume] = useState(DEFAULT_VOLUME);
-
-  const checkPlan = useCallback(() => {
-    if (demo || isPro) return;
-    fetch("/api/subscription/status")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => setIsPro(data?.isPro === true))
-      .catch(() => {});
-  }, [demo, isPro]);
 
   useEffect(() => {
     try {
