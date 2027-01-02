@@ -338,6 +338,25 @@ describe("submitResult — paste and diagnostics (real path)", () => {
     expect(s.status).toBe("COMPLETED");
   });
 
+  it("holds a one-second burst for review and keeps its score", async () => {
+    const { session, integrityToken, content } = await seedSession({});
+    const typed = content.slice(0, 40);
+
+    const res = await submitResult({
+      sessionId: session.id,
+      integrityToken,
+      metrics: clientMetrics(40),
+      integritySignals: signals(),
+      eventTrace: traceFor(typed, 23),
+    });
+
+    expect(res.integrityStatus).toBe("REVIEW");
+    const row = await db.testResult.findUniqueOrThrow({
+      where: { sessionId: session.id },
+    });
+    expect(row.wpm).toBeGreaterThan(0);
+  });
+
   it("stores trace-derived errorMap and consistency, not the client's, for reconstructed results", async () => {
     const content = "abcdefghij".repeat(12);
     const { session, integrityToken } = await seedSession({ content });

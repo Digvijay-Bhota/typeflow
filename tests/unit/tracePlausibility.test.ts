@@ -135,3 +135,40 @@ describe("plausibilityToIntegrity", () => {
     expect(plausibilityToIntegrity({ verdict: "INVALID" })).toBe("INVALID");
   });
 });
+
+describe("requiresReview", () => {
+  const short = { durationMs: 15_000, expectFullDuration: true };
+
+  it("flags a short burst that the keystroke minimum used to skip", () => {
+    const events = traceFromGaps(Array.from({ length: 46 }, () => 23));
+    const result = assessTracePlausibility(events, short);
+    expect(result.verdict).toBe("REVIEW");
+    expect(result.requiresReview).toBe(true);
+    expect(result.reasons.join(" ")).toMatch(/keystrokes within 1s/);
+  });
+
+  it("flags machine-even timing", () => {
+    const events = traceFromGaps(Array.from({ length: 200 }, () => 150));
+    expect(assessTracePlausibility(events, STRICT).requiresReview).toBe(true);
+  });
+
+  it("does not flag a human-like trace", () => {
+    const events = traceFromGaps(humanGaps(330, 80, 120, 1));
+    expect(assessTracePlausibility(events, STRICT).requiresReview).toBe(false);
+  });
+
+  it("does not flag words committed at once by an IME or swipe keyboard", () => {
+    // 6 characters share a timestamp, then a pause before the next word.
+    const pauses = humanGaps(40, 500, 400, 7);
+    const gaps = pauses.flatMap((pause) => [0, 0, 0, 0, 0, pause]);
+    const result = assessTracePlausibility(traceFromGaps(gaps), STRICT);
+    expect(result.requiresReview).toBe(false);
+  });
+
+  it("leaves low coverage log-only", () => {
+    const events = traceFromGaps(humanGaps(80, 80, 120, 3));
+    const result = assessTracePlausibility(events, STRICT);
+    expect(result.verdict).not.toBe("OK");
+    expect(result.requiresReview).toBe(false);
+  });
+});

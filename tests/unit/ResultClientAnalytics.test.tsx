@@ -46,6 +46,13 @@ describe("ResultClient Analytics improvements", () => {
     },
   };
 
+  it("labels a held result instead of showing no status", () => {
+    const html = renderToStaticMarkup(
+      <ResultClient result={{ ...baseResult, integrityStatus: "REVIEW" }} />
+    );
+    expect(html).toContain("Under review");
+  });
+
   it("shows N/A, not 0%, when consistency could not be scored", () => {
     const html = renderToStaticMarkup(
       <ResultClient result={{ ...baseResult, consistency: null }} />

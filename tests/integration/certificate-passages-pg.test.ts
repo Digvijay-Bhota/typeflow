@@ -159,13 +159,15 @@ describe("submitting a certificate test", () => {
     vi.mocked(getAuthenticatedUser).mockResolvedValue(user);
   });
 
-  /** A correct trace at a steady `wpm` for `seconds`. */
+  /** A correct trace averaging `wpm` for `seconds`, with uneven gaps. */
   const traceAt = (wpm: number, seconds: number) => {
     const count = Math.floor(wpm * CHARS_PER_WORD * (seconds / 60));
     const intervalMs = 60_000 / (wpm * CHARS_PER_WORD);
     return Array.from({ length: count }, (_, i) => {
       const ch = passage.content[i]!;
-      return [Math.floor(i * intervalMs), 0, i, ch] as [number, 0, number, string];
+      // Perfectly even gaps read as a script, so every other key lands late.
+      const at = Math.floor(i * intervalMs + (i % 2) * intervalMs * 0.35);
+      return [at, 0, i, ch] as [number, 0, number, string];
     });
   };
 

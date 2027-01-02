@@ -42,17 +42,17 @@ function sessionText(session: {
 }
 
 /**
- * Logs when the keystroke timing of a trace looks implausible. Log-only: it
- * never changes a result and never throws, because it runs inside the submit
- * transaction and a failure here must not fail a submission. The thresholds
- * are tuned from these logs before any verdict is allowed to change a result.
+ * Checks the keystroke timing of a trace and logs anything implausible.
+ * Returns true when a clear-cut check failed, so the result needs review.
+ * Never throws: it runs inside the submit transaction and a failure here must
+ * not fail a submission.
  */
-function logTracePlausibility(
+function checkTracePlausibility(
   session: { id: string; mode: string; trustTier: string },
   events: EventTrace["events"],
   expectedDurationMs: number,
   isPassageCompleted: boolean
-): void {
+): boolean {
   try {
     const plausibility = assessTracePlausibility(events, {
       durationMs: expectedDurationMs,
@@ -70,8 +70,10 @@ function logTracePlausibility(
         metrics: plausibility.metrics,
       });
     }
+    return plausibility.requiresReview;
   } catch (error) {
     logger.warn("Trace plausibility check failed", { error: String(error) });
+    return false;
   }
 }
 
@@ -574,7 +576,7 @@ export async function submitResult(
             uncorrectedErrors = rec.uncorrectedErrors;
             scoringSource = "SERVER_RECONSTRUCTED";
 
-            logTracePlausibility(
+            const timingSuspicious = checkTracePlausibility(
               session,
               params.eventTrace.events,
               expectedDurationMs,
@@ -595,7 +597,12 @@ export async function submitResult(
             ) {
               integrityStatus = session.trustTier === "FREE" ? "REVIEW" : "INVALID";
             } else {
-              integrityStatus = "VERIFIED";
+              // B2B stays log-only: an attempt has no review step, so REVIEW
+              // would leave the candidate stuck.
+              integrityStatus =
+                timingSuspicious && session.trustTier !== "B2B_ASSESSMENT"
+                  ? "REVIEW"
+                  : "VERIFIED";
             }
           } else {
             integrityStatus = session.trustTier === "FREE" ? "REVIEW" : "INVALID";
